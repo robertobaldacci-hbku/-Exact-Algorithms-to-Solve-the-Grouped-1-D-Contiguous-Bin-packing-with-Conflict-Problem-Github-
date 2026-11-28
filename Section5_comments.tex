@@ -20,9 +20,12 @@
 \newcommand{\cE}{\mathcal{E}}
 \newcommand{\cR}{\mathcal{R}}
 \newcommand{\cB}{\mathcal{B}}
+\newcommand{\cP}{\mathcal{P}}
 \newcommand{\cC}{\mathcal{C}}
 \newcommand{\UB}{\mathit{UB}}
 \newcommand{\LB}{\mathit{LB}}
+\newcommand{\Fone}{F1}
+\newcommand{\Ftwo}{F2}
 \newcommand{\ok}{\textcolor{OliveGreen}{\checkmark}}
 
 % Comment headers
@@ -64,7 +67,10 @@ Conclusions (631 vs.\ 337 instances; 338.8 vs.\ 1{,}033.2\,s; 67.2\%) are
 consistent with them. The root-strategy and ablation figures of Section~5.3
 match the end points of the curves in Figure~3 and the per-density values of
 the previous version (now commented out). The numbers quoted from Figure~4 in
-Section~5.4 match the figure. See Section~1 for the full list of checks.
+Section~5.4 match the figure. See Section~1 for the full list of checks. A
+second pass (Section~5 of this note) compiled the paper to confirm every cross-reference.
+It also verified by exhaustive enumeration the optima stated for the two
+illustrative examples (Figures~1--2): all are correct.
 
 \textbf{Main problems, in order of importance.}
 \begin{enumerate}
@@ -87,6 +93,12 @@ Section~5.4 match the figure. See Section~1 for the full list of checks.
 \item Section~5.1 justifies the instance parameters by PCB production data,
   but the Introduction motivates the problem by VLSI placement and batch
   scheduling only (C7).
+\item Two statements outside Section~5 do not hold as written. The mask
+  variables do not strengthen the root LP relaxation (l.~603): before cuts, the
+  root bound is the plain bound for bin packing with conflicts, which also
+  explains the identical root bounds in Section~5.3. And Figure~2(c) cannot show
+  an optimal BPPMCF packing that is not orderable, because for its data none
+  exists (C29--C30).
 \end{enumerate}
 
 %=====================================================================
@@ -113,7 +125,7 @@ Table~3 totals and means; all claims in l.~1121--1128 & identical to Table~2 agg
 Root strategies 631/582/580/491 (l.~1343--1345)
   & End points of Fig.~3(a): 87.6, 80.8, 80.6, 68.2\% of 720 & \ok\\
 Mean times 439.3/450.0/662.0\,s (l.~1346--1347)
-  & Per-density values of the old table (l.~1306--1336): $(231.5{+}461.5{+}569.3{+}494.9)/4$, etc.; K-check only: $164{+}160{+}131{+}125=580$ & \ok\\
+  & Per-density values of the old table (l.~1306--1336): $(231.5{+}461.5{+}569.3{+}494.9)/4$, etc. K-check only: $164{+}160{+}131{+}125=580$ and $(206.5{+}300.2{+}610.7{+}682.8)/4=450.0$, taking the $\rho=0.4$ values from the ablation paragraph & \ok\\
 Heuristic ablation 160/138, 131/107 (l.~1371--1372) & End points of Fig.~3(b): 88.9, 76.7, 72.8, 59.4\% of 180 & \ok\\
 291 of 360; 455.4\,s (l.~1378--1379) & $160+131$; $(300.2+610.7)/2=455.45$ & \ok\\
 Minima 9.1, 3.6, 22.1 p.p.\ (l.~1424--1427) & Fig.~4(a) annotations & \ok\\
@@ -126,7 +138,8 @@ $72\times10=720$; class sizes 60/120 (l.~1008--1012) & $3\cdot3\cdot2\cdot4=72$ 
 From Table~2, the default BPCC solves 169/160/143/159 instances at
 $\rho=0.2/0.4/0.6/0.8$, with mean times 165.1/299.0/503.1/388.2\,s. At
 $\rho=0.4$ this equals the K-check-only result (160 instances, 300.2\,s), so
-Root BC adds nothing at that density. This may be worth a sentence.
+Root BC adds no solved instances in total at that density. This may be worth a
+sentence.
 
 %=====================================================================
 \section{Errors and inconsistencies}
@@ -218,11 +231,12 @@ the \textbf{else} branch of Algorithm~2.
 \where{l.~756--758 and 936 (Section~4); l.~1353--1356, 1367--1381 and 1387--1389 (Section~5.3).}
 \begin{itemize}
 \item The same component is called ``C1P-aware primal heuristic''
-  (Section~4.6), ``primal heuristic'' with an ``initial stage'' (l.~757--758),
+  (Section~4.5), ``primal heuristic'' with an ``initial stage'' (l.~757--758),
   ``root primal heuristics'' (plural; Figure~3 and l.~1370, 1377), and ``Root
-  large-neighborhood search'' (l.~1387). Section~4.6 describes several stages:
+  large-neighborhood search'' (l.~1387). Section~4.5 describes several stages:
   an LP-guided search when $n/m<4$, interval reconstruction, pattern exchange
-  and mask-level RINS. Only the first two are LNS in the usual sense.
+  and mask-level RINS. The paper itself links only interval reconstruction to
+  LNS, and pattern exchange to local branching.
 \item Section~5.3 reports that the heuristic ``improves the incumbent on 627 of
   the 684 instances'' with a mean reduction of 3.16 bins. However, no section
   states how the incumbent \emph{before} the heuristic is obtained. $\UB_0$
@@ -266,7 +280,7 @@ each, and Table~3 over the six $(m,\theta)$ classes of 120 instances each.''
 \cmt{\Incons}{$\tau$ means two different things.}
 \where{l.~622, 675, 678 and 854 (duals $\tau\in\mathbb{R}^{\cR}_{\le 0}$, $\sigma(r)=\tau_r+\eta_r$); Figure~3 caption (l.~1359) and the $x$-axis label of \texttt{gcbpc\_component\_profiles.pdf}.}
 In Figure~3, $\tau$ is the performance-ratio threshold; elsewhere it is the
-dual vector of the linking constraints (\texttt{F2:link1}).
+dual vector of the linking constraints~(1c).
 
 \fix Use another symbol for the profile ratio (e.g., $\kappa$), and regenerate
 the figure.
@@ -304,9 +318,9 @@ fractions of a second, a ratio of 100 can mean a difference of a few seconds
 \where{l.~1377--1381.}
 Both settings solve 291 of 360 instances. The mean times are 455.4\,s vs.\
 454.5\,s, and the root LP bounds are identical. No conclusion is drawn, and the
-cuts remain enabled by default. Identical root bounds are largely expected
-here, because separation is invoked only when $\bar\lambda$ is integral
-(l.~627), so these cuts are rarely binding at the fractional root optimum. The
+cuts remain enabled by default. Identical root bounds are to be expected (see
+C29): at the root, the mask-level cuts bind only when many patterns of the
+same mask are selected. The
 choice $\rho\in\{0.4,0.6\}$ may also miss the instances where the cuts matter.
 In the previous version (Table \texttt{tab:cuts}, l.~1188--1217), mask-level cut
 activity was concentrated at $m=8$ and $\rho\in\{0.6,0.8\}$, with means of
@@ -383,7 +397,7 @@ in the comments.
 \item Supplying CPLEX with this trivial packing, or with a cheap heuristic
   solution, as a MIP start would remove the obvious objection. So would setting
   $|\cB|$ to a heuristic upper bound instead of $n$: for $n=80$ and $\rho=0.8$,
-  the conflict constraints (\texttt{F1:conf}) alone number
+  the conflict constraints~(4d) alone number
   $0.8\binom{80}{2}\cdot 80\approx 2\cdot10^5$.
   At least state the CPLEX parameter settings used.
 \item The paper acknowledges that mean gaps are averaged over different sets
@@ -475,7 +489,7 @@ specify:
 \where{l.~1099--1119; l.~1051--1067.}
 Unlike Table~2, Table~3 has no ``All'' row and no notes; add ``\textit{Notes.}
 See Table~2.'' In both tables, every BPCC entry is bold, including tied
-feasibility counts (e.g., \textbf{60}/60 vs.\ 60/47). The notes do not explain
+feasibility counts (e.g., \textbf{60/60} vs.\ 60/47). The notes do not explain
 the bold face. Bold only strictly better values, or drop the bold face.
 
 \cmt{\Minor}{Thousands separators are inconsistent.}
@@ -529,5 +543,122 @@ value.
   (\texttt{INFORMSJoC}) and cite that deposit, so the personal repository link
   may need to be replaced or complemented.
 \end{itemize}
+
+%=====================================================================
+\section{Consistency with results and claims elsewhere in the paper}
+%=====================================================================
+
+This second pass checked every result-related statement outside Section~5
+against Section~5, on the compiled paper (no undefined references). In the
+compiled numbering, Figures~3--4, Tables~2--3, Propositions~4--5 and
+Appendices~A--D are as cited in this note; the primal heuristic is
+Section~4.5, and Algorithm~2 falls back on \textsc{MinimalForbidden} in line~9.
+The optimality claims of the two illustrative examples were checked by
+exhaustive enumeration.
+
+\textbf{Verified.}
+\begin{itemize}
+\item \emph{Headline numbers.} The Abstract (l.~193--196), Contribution~3
+  (l.~483--492) and the Conclusions (l.~1455--1457) agree with Section~5: 720
+  instances, $n\le80$, $m\le8$, $\rho\le0.8$; 631 vs.\ 337 solved; 338.8 vs.\
+  1{,}033.2\,s; 67.2\%. The bound $m\le8$ in Section~4.1 (l.~701) is also
+  consistent. The Abstract, Contribution~2, Section~4.1 and the notes of Table~2
+  describe the same root sequence: enumeration, heuristic, K-check, then Root BC.
+\item \emph{Running example (Figure~1, l.~330).} All 115{,}975 set partitions of
+  the ten items were enumerated. The optimum is 6 bins. Exactly two 5-bin
+  packings satisfy capacity and conflicts, namely the two described in the
+  text, and neither is group-contiguous.
+\item \emph{Figure~2.} The four drawn packings are feasible for their models.
+  The 1CBP needs 10 bins: no 9-bin assignment of consecutive slice intervals
+  exists. The GCBPC needs 9 bins: no group-contiguous 8-bin packing exists. The
+  BPPMCF packing has 11 bin--color incidences, which equals the lower bound
+  $\sum_g\lceil h_g\ell_g/W\rceil$, so it is optimal.
+\end{itemize}
+
+\cmt{\Incons}{The claim that the mask variables ``strengthen the linear relaxation'' does not hold at the root.}
+\where{l.~603 (Section~2.2); l.~586 (definition of $M_r$); l.~636; l.~1380--1381 (Section~5.3).}
+Let $\lambda\ge0$ satisfy the covering constraints~(1b). For $r\in\cR$, let
+$s_r=\sum_{p\in\cP(r)}\lambda_p$, and let $g^*\in r$ be a group with
+$|\mathcal{I}_{g^*}|=M_r$. Every $p\in\cP(r)$ contains an item of $g^*$, so
+\[
+  s_r\;\le\;\sum_{i\in\mathcal{I}_{g^*}}\sum_{p}a_{ip}\lambda_p\;=\;M_r .
+\]
+Hence $\zeta_r=s_r/M_r\in[0,1]$ satisfies~(1c)--(1d). Two consequences follow.
+\begin{enumerate}[label=(\roman*)]
+\item At any node with $\cR_N^+=\emptyset$, in particular at the root, the LP
+  value of $\Ftwo$ before C1P cuts equals the column-generation bound of the
+  set-partitioning model for bin packing with conflicts (BPPC) over the same
+  patterns. Contiguity plays no role in $z_0$.
+\item Substituting the smallest admissible $\zeta_r=s_r/M_r$, a mask-level
+  cut~(1e) for $C$ can be violated only if $\sum_{r\in C}s_r/M_r>|C|-1$. In all
+  test instances $M_r\ge3$, since the smallest group has
+  $\lfloor 30/8\rfloor=3$ items. So for $|C|=3$, more than six units of pattern
+  weight on the three masks are needed. The paper notes the same weakness at
+  l.~636. At the root, therefore, the pattern-level cuts~(2) do most of the
+  work, and they involve only patterns already in the pool.
+\end{enumerate}
+This is consistent with the Section~5.3 finding that the root LP bounds are
+identical with and without extra cuts, but it contradicts l.~603. It also
+implies that $\lceil z_0\rceil$ is essentially the BPPC bound. That explains why
+K-check and Root BC, rather than the LP bound, close most root gaps, and is
+worth saying in Section~5.3. (Here (1b)--(1e) and (2) are the compiled equation
+numbers.)
+
+\fix Rephrase l.~603. The $\zeta$ variables are useful for expressing reusable
+cuts and for mask branching, where $\zeta_r=1$ forces $s_r\ge1$, but not for the
+root bound. Alternatively, support the claim computationally by reporting $z_0$
+and the root gap against the best known value, possibly together with the LP
+bound of $\Fone$.
+
+\cmt{\Incons}{Figure~2(c) does not illustrate what its caption says.}
+\where{l.~351 and 435; \texttt{figures-IJOC/fig\_mcf.tex}.}
+The caption reads ``Optimal BPPMCF packing for ten bins: color fragmentation is
+minimized, but the bins need not be orderable'', and l.~351 makes the same
+point. The packing drawn is, however, already group-contiguous in the order
+shown: only one bin carries two colors, $\{2,3\}$. Moreover, enumeration shows
+that these data have exactly three optimal BPPMCF solutions (11 incidences, up
+to permutation of the bins), and all three admit a group-contiguous order. No
+optimal BPPMCF solution of this instance can therefore show the contrast.
+
+\fix Change the data so that some optimal BPPMCF solution is not orderable, or
+reword the caption to say that (c) happens to be orderable and that the remark
+is general.
+
+\cmt{\Incons}{Appendix~B's explanation of CPLEX's difficulty is only partly consistent with Tables~2--3.}
+\where{l.~1651; Tables~2--3.}
+Appendix~B names the conflict constraints, replicated over all bins, as ``the
+main source of [the] computational difficulty on dense conflict graphs''.
+Table~2 supports this for $n\in\{50,80\}$: as $\rho$ grows from 0.2 to 0.8,
+CPLEX solves 48, 27, 0, 0 and 39, 16, 0, 0 instances. It does not support it
+for $n=30$, where CPLEX solves 47, 56, 48, 56 with similar mean times.
+Table~3 also shows a strong capacity effect that has nothing to do with
+conflicts. CPLEX solves fewer instances at $\theta=3$ than at $\theta=6$ for
+every $m$ (53 vs.\ 80, 35 vs.\ 76, 33 vs.\ 60), although the number $n|\cE|$ of
+conflict constraints does not depend on $\theta$.
+
+\fix Soften to ``a major source of difficulty for $n\ge50$'', or support the
+claim with an experiment, e.g., with clique-aggregated conflict constraints.
+
+\cmt{\Minor}{Some performance statements in Sections~1--4 are not backed by Section~5.}
+\begin{itemize}
+\item Preprocessing (l.~701): ``the capacity screening and the conflict checks
+  keep the number of partial selections small''. Report $|\cR|$ (up to 255 for
+  $m=8$) and the preprocessing time.
+\item Dominance (l.~903): ``further reduces the number of labels explored''.
+  No label counts are reported.
+\item Item--mask branching (l.~662): see C13.
+\item Contribution~2 (l.~469--470) says ``we establish an upper bound on the
+  number of oracle calls'', whereas Proposition~3 gives the exact number,
+  $|\bar\cR|$. Harmonize the wording.
+\end{itemize}
+
+\cmt{\Minor}{The oracle is named inconsistently, and its implementation language is unclear.}
+The Abstract (l.~186) and Contribution~2 (l.~465) speak of a ``PQ-tree-type''
+oracle. Section~3.2 (l.~627) uses the PC-tree implementation of Fink et al.\
+(2023); the previous abstract draft said ``PC-tree-based''. Please use one
+term. Section~5 (l.~942--943) also states that ``all algorithms were implemented
+in C\#''. To my knowledge, the implementation of Fink et al.\ is in C++. Please
+say whether it was ported to C\# or called as a native library; this also
+matters for interpreting the reported times.
 
 \end{document}
