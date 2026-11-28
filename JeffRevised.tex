@@ -1,0 +1,2024 @@
+\documentclass[ijoc]{informs4}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{natbib}
+\usepackage[bookmarks=true,hypertexnames=false,linkcolor=red,citecolor=blue,urlcolor=green,colorlinks=true,breaklinks]{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{subcaption} % used instead of the template's subfigure package
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[T1,OT1]{fontenc}
+\usepackage{etoolbox}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage[normalem]{ulem} % provides \sout for deletions
+\usepackage{xcolor}         % color for additions/deletions
+% If you compile with pdflatex:
+\providecommand{\DIFadd}[1]{{\protect\color{blue}#1}}
+\providecommand{\DIFdel}[1]{{\protect\color{red}\sout{#1}}}
+
+\allowdisplaybreaks[4]
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{defn}{Definition}
+
+\makeatletter
+\renewcommand{\theARTICLEABSTRACT}{\HOOKb
+  \vspace*{18pt}
+  \begin{minipage}[t]{\textwidth}\parindent1em
+    \ABSfont
+    \noindent\theABSTRACT\endgraf
+    \vskip5pt
+    \theFUNDING
+    \theKEYWORDS
+    \theSUBJECTCLASS
+    \theAREAOFREVIEW
+    \theMSCCLASS
+    \theORMSCLASS
+    \if@BLINDREV\else\theHISTORY\fi
+    \noindent\hrulefill
+  \end{minipage}\vspace*{0pt}}
+\makeatother
+
+% Line spacing of the manuscript (kept from the previous version)
+\newcommand{\ManuscriptLineSpacing}{1.43}
+\makeatletter
+\newcommand{\ApplyManuscriptLineSpacing}[1]{\@tempdima=#1pt\relax
+  \@tempdima=\ManuscriptLineSpacing\@tempdima
+  \@tempdima=\dimexpr\@tempdima*2/3\relax
+  \baselineskip=\@tempdima plus 1pt minus 1pt\relax
+  \@bls=\@tempdima
+}
+\apptocmd{\AAnormalsizeXI}{\ApplyManuscriptLineSpacing{19}}{}{}
+\apptocmd{\AAnormalsizeXII}{\ApplyManuscriptLineSpacing{20.7}}{}{}
+\apptocmd{\AAsmallX}{\ApplyManuscriptLineSpacing{17.25}}{}{}
+\apptocmd{\AAfootnotesizeIX}{\ApplyManuscriptLineSpacing{15.5}}{}{}
+\makeatother
+%\OneAndAHalfSpacedXI
+\OneAndAHalfSpacedXII
+
+\def\bibfont{\fontsize{7.5pt}{10pt}\selectfont}
+\def\bibsep{\smallskipamount}
+\def\bibhang{24pt}
+\def\newblock{\ }
+\def\BIBand{and}
+\bibpunct[, ]{(}{)}{,}{a}{}{,}
+\setlength{\bibsep}{0pt}
+
+\newcommand{\FloatTextGap}{10pt}
+\setlength{\textfloatsep}{\FloatTextGap}
+\setlength{\intextsep}{\FloatTextGap}
+\setlength{\dbltextfloatsep}{\FloatTextGap}
+\setlength{\floatsep}{\FloatTextGap}
+\setlength{\dblfloatsep}{\FloatTextGap}
+
+\newcommand{\compactdisplays}{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}}
+\appto{\normalsize}{\compactdisplays}
+\appto{\small}{\compactdisplays}
+\appto{\footnotesize}{\compactdisplays}
+
+\TheoremsNumberedThrough
+\EquationsNumberedThrough
+\JOURNAL{INFORMS Journal on Computing}
+\MANUSCRIPTNO{}
+
+\makeatletter
+% Compatibility between the INFORMS class and caption/subcaption
+\let\normalsizeXI\normalsize
+\let\normalsizeXII\normalsize
+\let\smallX\small
+\let\footnotesizeIX\footnotesize
+\makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Macros specific to this paper
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\Cmin}{\cC_{\min}}
+\newcommand{\UB}{\mathit{UB}}
+\newcommand{\LB}{\mathit{LB}}
+\newcommand{\RMP}{\mathrm{RMP}}
+\newcommand{\cmark}{\ensuremath{\checkmark}}
+\newcommand{\na}{--}
+\newcommand{\Fone}{F1}
+\newcommand{\Ftwo}{F2}
+\newcommand{\true}{\textbf{true}}
+\newcommand{\false}{\textbf{false}}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\let\oldReturn\Return
+\renewcommand{\Return}{\State\oldReturn}
+
+% TikZ styles for the figures
+\tikzset{g1/.style={fill=black!12},g2/.style={fill=black!35},g3/.style={fill=black!62},
+         t1/.style={},t2/.style={},t3/.style={text=white},
+         h1/.style={fill=black!6},h2/.style={fill=black!18},h3/.style={fill=black!30},
+         h4/.style={fill=black!46},h5/.style={fill=black!62},h6/.style={fill=black!80},
+         u1/.style={},u2/.style={},u3/.style={},u4/.style={text=white},u5/.style={text=white},u6/.style={text=white}}
+\newcommand{\itm}[5]{\filldraw[g#4,draw=black,line width=0.4pt] (#1,#2) rectangle (#1+1,#2+#3);
+  \node[t#4,font=\scriptsize] at (#1+0.5,#2+#3/2) {#5};}
+\newcommand{\sitm}[4]{\filldraw[h#4,draw=black,line width=0.3pt] (#1,#2) rectangle (#1+1,#2+#3);
+  \node[u#4,font=\tiny] at (#1+0.5,#2+#3/2) {#4};}
+\newcommand{\srect}[5]{\filldraw[h#5,draw=black,line width=0.3pt] (#1,#2) rectangle (#1+#3,#2+#4);
+  \node[u#5,font=\tiny] at (#1+#3/2,#2+#4/2) {#5};}
+
+% Macros
+\usepackage[textsize=footnotesize,textwidth=1.5cm]{todonotes}
+\newcommand{\comRB}[1]{\todo[inline,color=lime,shadow]{{\bf RB:} #1}}
+\newcommand{\comNB}[1]{\todo[inline,color=brown,shadow]{{\bf NB:} #1}}
+\newcommand{\comJF}[1]{\todo[inline,color=cyan!25,shadow]{\textbf{JF:} #1}}
+\definecolor{RBrev}{RGB}{128,0,160}
+\newcommand{\revRB}[1]{{\color{brown}#1}}
+
+\begin{document}
+
+\RUNAUTHOR{Yang et al.}
+\RUNTITLE{Exact Algorithm for the GCBPC}
+\TITLE{Consecutive Bins, Consecutive Ones: An Exact Algorithm for Grouped Contiguous Bin Packing with Conflicts}
+
+\ARTICLEAUTHORS{
+  \AUTHOR{Jiefu Yang $^{a,b}$, Lixin Tang $^{a}$, Roberto Baldacci $^{c}$, Nadjib Brahimi $^{d}$, Defeng Sun $^{b}$}
+  \vspace{0.5em}
+  \AFF{$^a$ National Frontiers Science Center for Industrial Intelligence and Systems Optimization, Northeastern University, Shenyang 110819, China}
+  \AFF{$^b$ Key Laboratory of Data Analytics and Optimization for Smart Industry, Ministry of Education, China}
+  \AFF{$^c$ College of Science and Engineering, Hamad Bin Khalifa University, Doha, Qatar}
+  \AFF{$^d$ Department of Operations and Analytics, Rennes School of Business, 2 rue Robert D'Arbrissel, 35065 Rennes, France}
+  \AFF{Contact: \EMAIL{yang\_jie\_fu2013@live.com} (JY), \EMAIL{lixintang@mail.neu.edu.cn} (LT), \EMAIL{rbaldacci@hbku.edu.qa} (RB), \EMAIL{nadjib.brahimi@rennes-sb.com} (NB), \EMAIL{sundefeng@ise.neu.edu.cn} (DS)}
+}
+
+\ABSTRACT{%
+% \DIFdel{We introduce the grouped contiguous bin packing problem with conflicts (GCBPC). Items with integer widths are partitioned into groups and may be pairwise in conflict. They must be packed into the minimum number of identical bins so that every bin satisfies the capacity and conflict constraints and the used bins can be ordered so that, for every group, the bins containing its items are consecutive. The problem is motivated by row-based placement in VLSI floorplanning. We show that such an order exists if and only if the group--bin incidence matrix has the consecutive-ones property (C1P), and we propose a pattern-based formulation in which the group content of a pattern is summarized by a group mask, and non-realizable collections of masks are excluded by feasibility cuts. The formulation is solved by a branch-price-and-cut-and-check algorithm (BPCC) that prices patterns by a label-setting algorithm, checks integer pattern selections with a PQ-tree-type C1P oracle, separates mask-level and pattern-level feasibility cuts, and combines a hybrid branching scheme with a feasibility-restoration procedure, reduced-cost-based pattern enumeration, an exact dynamic-programming optimality check, and a C1P-aware primal heuristic. On 720 instances with up to 80 items, BPCC solves 569 instances to proven optimality, compared to 337 for a compact mixed-integer formulation solved by CPLEX, with a mean computation time reduced by 64\%.}\DIFadd{We study the grouped contiguous bin packing problem with conflicts (GCBPC), in which items of heterogeneous widths belong to groups, certain item pairs cannot share a bin, and the bins containing items from each group must be consecutive in a common ordering. The objective is to minimize the number of bins. Motivated by row-based placement in VLSI design, we show that a packing admits such an ordering if and only if its group--bin incidence matrix has the consecutive-ones property (C1P). Exploiting this characterization, we develop a pattern-based formulation in which global orderability is enforced through dynamically generated feasibility cuts defined over group masks. We propose an exact branch-price-and-cut-and-check algorithm (BPCC) combining label-setting pricing, a PC-tree-based C1P recognition oracle, mask- and pattern-level cuts, and hybrid branching. Reduced-cost-based pattern enumeration, an exact dynamic-programming optimality check, and a C1P-aware primal heuristic further strengthen the method. On 720 generated instances with up to 80 items, BPCC proves optimality in 569 cases, compared with 337 for a compact mixed-integer formulation solved by CPLEX. Its mean capped running time is 367 seconds, compared with 1,033 seconds for CPLEX (with time-outs counted as 1,800 seconds).}
+We introduce the grouped contiguous bin packing problem with conflicts (GCBPC).
+Items with integer widths are partitioned into groups and may be pairwise in conflict.
+They must be packed into the minimum number of identical bins so that every bin
+satisfies the capacity and conflict constraints and the used bins can be ordered
+so that, for every group, the bins containing its items are consecutive.
+The problem is motivated by row-based placement in VLSI floorplanning.
+We show that such an order exists if and only if the group--bin incidence matrix
+has the consecutive-ones property (C1P). Exploiting this characterization, we
+develop a pattern-based formulation in which the group content of a pattern
+is summarized by a group mask and non-realizable collections of masks are
+excluded by dynamically generated feasibility cuts.
+The formulation is solved by a branch-price-and-cut-and-check algorithm (BPCC)
+that prices patterns by a label-setting algorithm, checks integer pattern
+selections with a PQ-tree-type C1P oracle, separates mask-level and pattern-level
+feasibility cuts, and combines a hybrid branching scheme with a
+feasibility-restoration procedure.
+\DIFadd{The root phase combines reduced-cost-based pattern enumeration,
+a C1P-aware primal heuristic, and an exact dynamic programming check for
+improving packings (K-check). If optimality remains unproven after K-check,
+BPCC attempts branch-and-cut on the root pattern pool (Root BC).}
+On 720 instances with up to 80 items, BPCC solves \DIFadd{631} instances to proven
+optimality, compared to 337 for a compact mixed-integer formulation solved by
+CPLEX, with a \DIFadd{67.2\% reduction in mean computation time under a
+1,800-second time limit}.
+
+}
+
+
+
+\KEYWORDS{bin packing $\bullet$ contiguity $\bullet$ consecutive-ones property $\bullet$ branch-and-price-and-cut}
+
+\maketitle
+\comNB{Here is the new version of the abstract. It highlights the the C1P characterization and main computational findings. To be revisited after completing the ablation experiments.}
+\comJF{I incorporated several of your helpful wording suggestions into this revision.}
+
+
+\section{Introduction}\label{sec:intro}
+
+\comNB{Introduction revised for concision: merged the two overlapping VLSI paragraphs, added a transition explaining the local/global feasibility distinction, and shortened the running example.}
+The \emph{grouped contiguous bin packing problem with conflicts} (GCBPC) is defined as follows. A set $\cI=\{1,\ldots,n\}$ of items and an unlimited number of identical bins of integer capacity $W$ are given. Item $i\in\cI$ has an integer width $w_i\in\{1,\ldots,W\}$ and belongs to exactly one group $g_i\in\cG=\{1,\ldots,m\}$; the sets $\cI_g=\{i\in\cI:g_i=g\}$, $g\in\cG$, are nonempty and partition $\cI$. A set $\cE\subseteq\binom{\cI}{2}$ of \emph{conflicting} pairs is given: two items $i,j$ with $\{i,j\}\in\cE$ cannot share a bin, and $\cE_i=\{j:\{i,j\}\in\cE\}$ denotes the conflict neighborhood of $i$. For $S\subseteq\cI$ we write $w(S)=\sum_{i\in S}w_i$. A \emph{pattern} is a nonempty set $p\subseteq\cI$ with $w(p)\le W$ and $\binom{p}{2}\cap\cE=\emptyset$, that is, a feasible content of one bin; $\cP$ denotes the set of all patterns. A \emph{packing} is a set $\bar\cP\subseteq\cP$ of pairwise disjoint patterns whose union is $\cI$, each pattern being the content of one used bin. A packing is \emph{group-contiguous} if its patterns can be ordered as $p_1,\ldots,p_q$ so that, for every group $g\in\cG$, the set $\{t:p_t\cap\cI_g\neq\emptyset\}$ of positions occupied by group $g$ is an interval of $\{1,\ldots,q\}$. The GCBPC asks for a group-contiguous packing with the minimum number $q$ of bins. The bin order is a decision, not part of the input.
+
+%\DIFdel{The problem is motivated by row-based placement and coarse floorplanning in VLSI design, which are commonly addressed with optimization models \citep{YoungChuHo2004,JiangChang2007,HougardyNeuwohnerSchorr2023,LinChang2021,ZhangZhenWangYang2024}. A bin represents a placement row or segment of limited length, an item a circuit module or standard-cell cluster, and a group a functional unit whose modules must occupy adjacent rows to limit interconnection length and layout fragmentation. Technological, thermal, timing, or design-rule restrictions prevent some pairs of modules from sharing a row and are modeled as conflicts.}
+
+%\DIFdel{\textcolor{red}{Row-based placement and clustering constraints in VLSI design provide a motivating setting for the GCBPC \citep{YoungChuHo2004,HougardyNeuwohnerSchorr2023}. We consider a simplified row-assignment abstraction in which bins represent equal-length placement rows, items represent modules or cell clusters treated as indivisible single-row units, and groups represent functional units. Each functional unit is required to occupy consecutive rows, while different units may share a row. This requirement avoids gaps in a group's row occupancy and provides a coarse way to control layout fragmentation. Conflicts represent specified pairwise restrictions on assigning items to the same row. The abstraction captures capacity, compatibility, and contiguity across rows; detailed geometric placement and routing are outside its scope.}}
+\comNB{merged the two overlapping VLSI paragraphs.}
+
+% \DIFadd{The GCBPC is motivated by row-based placement and coarse floorplanning in VLSI design \citep{YoungChuHo2004,JiangChang2007,HougardyNeuwohnerSchorr2023,LinChang2021,ZhangZhenWangYang2024}. In our simplified row-assignment abstraction, bins represent placement rows of limited length, items represent indivisible circuit modules or standard-cell clusters, and groups represent functional units whose modules are required to occupy consecutive rows. Different units may share a row, whereas technological, thermal, timing, or design-rule restrictions may prevent certain pairs of modules from being assigned to the same row. The model captures capacity, pairwise compatibility, and contiguity across rows; detailed geometric placement and routing remain outside its scope.}
+
+% \textcolor{red}{Batch scheduling with capacity constraints, non-identical job
+% sizes, and pairwise job conflicts has been studied in the
+% literature \citep{AlizadehKashan2019}.
+% The GCBPC admits a related interpretation on a single batching
+% machine: items represent jobs, widths represent capacity
+% requirements, and bins represent unit-duration batches.
+% Groups correspond to customer orders, for which we additionally
+% require the batches containing each order to be consecutive.
+% Different orders may share a batch, whereas conflicting jobs
+% cannot be processed together.
+% When all jobs are available at time zero and there are no setup
+% times or other temporal restrictions, minimizing the number
+% of batches is equivalent to minimizing the makespan.}
+
+\DIFadd{The GCBPC is motivated by row-based placement and coarse
+floorplanning in VLSI design
+\citep{YoungChuHo2004,JiangChang2007,HougardyNeuwohnerSchorr2023,LinChang2021,ZhangZhenWangYang2024}.
+In this row-assignment abstraction, bins represent placement rows of
+limited length, items represent indivisible circuit modules or standard-cell
+clusters, and groups represent functional units that must occupy consecutive
+rows. Different units may share a row, and technological, thermal, timing,
+or design-rule restrictions may prevent certain pairs of items from doing so.}
+\textcolor{red}{The GCBPC also admits an interpretation in capacitated
+batch scheduling with pairwise job conflicts \citep{AlizadehKashan2019}.
+On a single batching machine, items represent jobs with capacity
+requirements, bins represent unit-duration batches, and groups represent
+customer orders that must be served in consecutive batches. If all jobs
+are available at time zero and no setup times or other temporal restrictions
+apply, minimizing the number of batches is equivalent to minimizing the
+makespan.}
+
+\comRB{Above, we emphasize a practical setting to motivate the problem. Are there additional applications? Also, the expectation is that our instances are related to the problem that is supposed to motivate us. Hence, let us carefully check this point.  }
+
+% \comNB{transition explaining the local/global feasibility distinction.}
+
+% \DIFadd{Unlike conventional bin packing, the GCBPC requires not only a feasible assignment of items to bins but also an ordering of those bins that simultaneously satisfies the contiguity requirements of all groups. This couples otherwise feasible bin patterns: capacity and conflicts are local to each bin, whereas group contiguity is a global property of the selected patterns.}
+
+
+% \begin{figure}[t]
+% \centering
+% \begin{subfigure}[b]{0.26\textwidth}
+% \centering\small
+% \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.88}
+% \begin{tabular}{cccc}\toprule
+% $i$ & $w_i$ & $g_i$ & $\cE_i$\\\midrule
+% 1&3&1&$\{5,9\}$\\ 2&8&2&$\emptyset$\\ 3&2&3&$\{7\}$\\ 4&8&1&$\{6\}$\\ 5&4&2&$\{1\}$\\ 6&6&3&$\{4\}$\\ 7&4&1&$\{3\}$\\ 8&3&2&$\emptyset$\\ 9&5&3&$\{1\}$\\ 10&5&1&$\emptyset$\\\bottomrule
+% \end{tabular}
+% \caption{Instance data}\label{fig:ex:a}
+% \end{subfigure}\hfill
+% \begin{subfigure}[b]{0.40\textwidth}
+% \centering
+% \begin{tikzpicture}[x=0.52cm,y=0.21cm]
+% \input{figures-IJOC/fig_example_b}
+% \end{tikzpicture}
+% \caption{Optimal packing ($q=6$)}\label{fig:ex:b}
+% \end{subfigure}\hfill
+% \begin{subfigure}[b]{0.31\textwidth}
+% \centering
+% \begin{tikzpicture}[x=0.52cm,y=0.21cm]
+% \input{figures-IJOC/fig_example_c}
+% \end{tikzpicture}
+% \caption{Not group-contiguous ($q=5$)}\label{fig:ex:c}
+% \end{subfigure}
+% \caption{Running example with $W=10$, ten items, and three groups (light gray: group 1; gray: group 2; dark gray: group 3). (b) An optimal group-contiguous packing, bins ordered from left to right. (c) A packing with five bins that satisfies the capacity and conflict constraints but admits no group-contiguous bin order.}
+% \label{fig:example}
+% \end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.26\textwidth}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular}{cccc}
+\toprule
+$i$ & $w_i$ & $g_i$ & $\cE_i$\\
+\midrule
+1  & 3 & 1 & $\{5,9\}$\\
+2  & 8 & 2 & $\emptyset$\\
+3  & 2 & 3 & $\{7\}$\\
+4  & 8 & 1 & $\{6\}$\\
+5  & 4 & 2 & $\{1\}$\\
+6  & 6 & 3 & $\{4\}$\\
+7  & 4 & 1 & $\{3\}$\\
+8  & 3 & 2 & $\emptyset$\\
+9  & 5 & 3 & $\{1\}$\\
+10 & 5 & 1 & $\emptyset$\\
+\bottomrule
+\end{tabular}
+\caption{Instance data}\label{fig:ex:a}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.35\textwidth}
+\centering
+\includegraphics[width=\linewidth]{example3.png}
+\caption{Optimal packing ($q=6$)}\label{fig:ex:b}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.35\textwidth}
+\centering
+\includegraphics[width=\linewidth]{examplec.png}
+\caption{Not group-contiguous ($q=5$)}\label{fig:ex:c}
+\end{subfigure}
+\caption{Running example with $W=10$, ten items, and three groups
+(light gray: group 1; gray: group 2; dark gray: group 3).
+(b) An optimal group-contiguous packing, bins ordered from left to right.
+(c) A packing with five bins that satisfies the capacity and conflict
+constraints but admits no group-contiguous bin order.}
+\label{fig:example}
+\end{figure}
+
+Figure~\ref{fig:example} shows a running example with $W=10$, ten items, three groups, and conflicts $\{1,5\}$, $\{1,9\}$, $\{3,7\}$, $\{4,6\}$. The packing of Figure~\ref{fig:ex:b}, read from left to right, is $\{1,6\},\{3,4\},\{9,10\},\{7,8\},\{2\},\{5\}$, with loads $9,10,10,7,8,4$. Group~1 occupies positions $1$--$4$, group~2 positions $4$--$6$, and group~3 positions $1$--$3$, so the order is group-contiguous. The order matters: the same six patterns in the order $\{1,6\},\{2\},\{3,4\},\{9,10\},\{7,8\},\{5\}$ interrupt group~3, and what is required is the existence of \emph{some} common order in which every group occupies an interval. Since $w(\cI)=48$, at least $\lceil 48/10\rceil=5$ bins are needed. The packing $\{4\},\{9,10\},\{1,7,8\},\{5,6\},\{2,3\}$ of Figure~\ref{fig:ex:c} uses five bins and satisfies the capacity and conflict constraints, but it is not group-contiguous: bins $\{9,10\}$, $\{1,7,8\}$, and $\{5,6\}$ contain the groups $\{1,3\}$, $\{1,2\}$, and $\{2,3\}$, respectively, and whichever of the three is placed between the other two, the group shared by the outer two is interrupted. Any five-bin packing must place items $2$ and $4$ in two bins that contain at most item~$3$ in addition, and the remaining items in three fully loaded bins; the only such packings are the one of Figure~\ref{fig:ex:c} and the one obtained by moving item~3 to the bin of item~4, and neither is group-contiguous. Hence six bins are optimal.
+% \DIFadd{A case analysis rules out a group-contiguous packing with five bins. Hence the six-bin packing of Figure~\ref{fig:ex:b} is optimal.}
+\comNB{As you see, the previous paragraph  was shortned, you might want to put the deleted details (and even more) in the online supplement.}
+\comJF{I would prefer to keep the original text here, as moving the details to the appendix and referring to it here would save little space in the main text.}
+
+For an ordered packing $p_1,\ldots,p_q$, the \emph{group--bin incidence matrix} $M\in\{0,1\}^{m\times q}$ has $M_{gt}=1$ if and only if $p_t\cap\cI_g\neq\emptyset$. The packing is group-contiguous if and only if the columns of $M$ can be permuted so that the ones of every row are consecutive, that is, if and only if $M$ has the \emph{consecutive-ones property} (C1P) for rows \citep{FulkersonGross1965}. For the packing of Figure~\ref{fig:ex:b}, the rows of $M$ are $(1,1,1,1,0,0)$, $(0,0,0,1,1,1)$, and $(1,1,1,0,0,0)$. This equivalence separates the two requirements of the GCBPC: capacity and conflicts determine which item sets are feasible bin contents (a \emph{local} condition on each bin), whereas the C1P of the induced incidence matrix determines whether the selected bins can be ordered (a \emph{global} condition on their joint selection). The example shows that a locally feasible selection of patterns covering all items need not be globally realizable. The formulation and the exact algorithm of this paper are built on this separation.
+
+
+\subsection{Related work}\label{sec:related}
+\comNB{See changes below: Clarification of the precise 1CBP special-case relation and addion of a short gap statement.}
+
+
+
+The GCBPC is related to three streams of literature: one-dimensional packing with and without conflicts, which determines the local feasibility of a bin; packing models with contiguity or family structure; and the C1P, which characterizes global realizability.
+
+\noindent\textbf{Packing with capacity and conflict constraints.}
+Exact methods for the bin packing problem (BPP) and the cutting stock problem rely mainly on pattern-based formulations solved by column generation and branch-and-price \citep{DelormeIoriMartello2016,BaldacciEtAl2024,daSilvaSchouery2025}. The BPP with conflicts (BPPC) forbids given pairs of items from sharing a bin; exact algorithms are given by \citet{MuritibaEtAl2010}, \citet{SadykovVanderbeck2013}, and \citet{WeiEtAl2020}. The same capacity and conflict restrictions define the patterns of the GCBPC, but the BPPC imposes no condition on the relative order of the bins.
+
+\noindent\textbf{Contiguity and family structure.}
+Contiguity requirements arise from one-dimensional relaxations of two-dimensional packing problems. In the contiguous BPP (1CBP), introduced by \citet{MartelloMonaciVigo2003} as a relaxation of the strip packing problem (SPP), each rectangle is cut into unit-width slices of equal height, the slices of a rectangle must occupy consecutive bins, and a bin contains at most one slice of each rectangle; \citet{BelovEtAl2009} use the same relaxation for orthogonal packing, \citet{CoteDellAmicoIori2014} exploit the scheduling counterpart $P|\mathrm{cont}|C_{\max}$ in a combinatorial Benders decomposition for the SPP, and \citet{AkcayDelorme2025} compare formulations for both problems. The GCBPC differs from the 1CBP in two respects: the items within a group may have different widths and conflicts, and several items within a group may share a bin whenever capacity and conflicts allow. \DIFadd{The 1CBP is a special case of the GCBPC in which each rectangle
+defines a group of equal-width items, one per unit-width slice,
+and the conflict set consists of all within-group item pairs.} Family information also appears in class-constrained bin packing, where a bin may contain items of at most a given number of classes \citep{Xavier2008,BorgesEtAl2020}, in the co-printing problem, where a pattern may use a limited number of colors \citep{PeetersDegraeve2004}, and in the colored BPP, where items of the same color may not be adjacent in a bin \citep{BorgesSchoueryMiyazawa2024}; these are local restrictions on single bins. The closest family-aware model is the BPP with minimum color fragmentation (BPPMCF) of \citet{MehraniCardonhaBergman2022}, which, for a prescribed number of bins, minimizes the number of bin--color incidences; like the GCBPC, it allows heterogeneous items of a color in the same bin, but it imposes no order on the bins, and a solution with low fragmentation need not admit a group-contiguous order. Table~\ref{tab:related} summarizes the positioning, and Figure~\ref{fig:four} illustrates the four models on the same SPP-derived data.
+
+\comNB{In the table, the symbol “–” appears to mean either not applicable or not considered. I recommend using Yes/No when a feature is present or absent and N/A when it is not applicable. Add a short note explaining the conventions. I would also harmonize the terminology in the “Family items per bin” and “Bin-order requirement” columns.}
+% \begin{table}[t]
+% \centering\footnotesize
+% \caption{Positioning of the GCBPC with respect to the closest packing models.}
+% \label{tab:related}
+% \setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.05}
+% \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.3cm}c>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}\toprule
+% Model & Family structure & Conflicts & Family items per bin & Bin-order requirement & Objective & References\\\midrule
+% BPP, CSP & none & \na & \na & none & bins & \citet{DelormeIoriMartello2016}\\
+% BPPC & none & \cmark & \na & none & bins & \citet{SadykovVanderbeck2013}, \citet{WeiEtAl2020}\\
+% 1CBP & equal slices of a rectangle & \na & at most one & slices of a rectangle in consecutive bins & bins & \citet{MartelloMonaciVigo2003}, \citet{AkcayDelorme2025}\\
+% $P|\mathrm{cont}|C_{\max}$ & equal slices of a rectangle & \na & at most one & slices on consecutive machines & makespan & \citet{CoteDellAmicoIori2014}\\
+% CCBP, COPP & classes, colors & \na & any; bounded number of classes per bin & none & bins & \citet{Xavier2008}, \citet{PeetersDegraeve2004}\\
+% BPPMCF & colors, heterogeneous items & \na & any & none; fragmentation is minimized & bin--color incidences & \citet{MehraniCardonhaBergman2022}\\ \hline
+% GCBPC & groups, heterogeneous items & \cmark & any & group supports consecutive in a common bin order & bins & this paper\\\bottomrule
+% \end{tabular}
+% \end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Positioning of the GCBPC with respect to the closest packing models.}
+\label{tab:related}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.3cm}c>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+Model & Family structure & Conflicts & Family items per bin
+& Bin-order requirement & Objective & References\\
+\midrule
+BPP, CSP & none & \na & N/A & none & bins
+& \citet{DelormeIoriMartello2016}\\
+BPPC & none & \cmark & N/A & none & bins
+& \citet{SadykovVanderbeck2013}, \citet{WeiEtAl2020}\\
+1CBP & equal slices of a rectangle & \na & at most one
+& slices of a rectangle in consecutive bins & bins
+& \citet{MartelloMonaciVigo2003}, \citet{AkcayDelorme2025}\\
+$P|\mathrm{cont}|C_{\max}$ & equal slices of a rectangle & \na & at most one
+& slices on consecutive machines & makespan
+& \citet{CoteDellAmicoIori2014}\\
+CCBP, COPP & classes, colors & \na & any; bounded number of classes per bin
+& none & bins & \citet{Xavier2008}, \citet{PeetersDegraeve2004}\\
+BPPMCF & colors, heterogeneous items & \na & any
+& none; fragmentation is minimized & bin--color incidences
+& \citet{MehraniCardonhaBergman2022}\\
+\hline
+GCBPC & groups, heterogeneous items & \cmark & any
+& group supports consecutive in a common bin order & bins & this paper\\
+\bottomrule
+\end{tabular}
+
+ \smallskip
+{\raggedright
+\textit{Note.} ``\na{}'' indicates that the feature is absent.
+N/A means not applicable.\par}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.235\textwidth}\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\input{figures-IJOC/fig_spp}
+\end{tikzpicture}
+\caption{SPP, length 10}\label{fig:four:a}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.235\textwidth}\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\input{figures-IJOC/fig_cbp}
+\end{tikzpicture}
+\caption{1CBP, 10 bins}\label{fig:four:b}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.235\textwidth}\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\input{figures-IJOC/fig_mcf}
+\end{tikzpicture}
+\caption{BPPMCF, 10 bins}\label{fig:four:c}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.235\textwidth}\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\input{figures-IJOC/fig_gcb}
+\end{tikzpicture}
+\caption{GCBPC, 9 bins}\label{fig:four:d}
+\end{subfigure}
+\caption{The same data under four models. Six rectangles of heights $8,2,3,5,4,6$ and lengths $2,3,7,3,4,1$ are packed into a strip of width $W=10$ (a); each rectangle is then cut into unit-length slices, which become the items of group (or color) $1,\ldots,6$ with widths $8,2,3,5,4,6$. (b) Optimal 1CBP packing: the slices of a rectangle occupy consecutive bins, one per bin. (c) Optimal BPPMCF packing for ten bins: color fragmentation is minimized, but the bins need not be orderable. (d) Optimal GCBPC packing: several items of a group may share a bin and every group occupies consecutive bins.}
+\label{fig:four}
+\end{figure}
+
+\noindent\textbf{The consecutive-ones property.}
+A binary matrix has the C1P for rows if its columns can be permuted so that the ones of every row are consecutive. \citet{FulkersonGross1965} relate the C1P to interval graphs, \citet{Tucker1972} characterizes the matrices without the C1P by five families of minimal forbidden submatrices, and \citet{BoothLueker1976} recognize the C1P in linear time with PQ-trees, which also represent all admissible column orders; see \citet{MeidanisPortoTelles1998}, \citet{LindzeyMcConnell2016}, and \citet{FinkPfretzschnerRutter2023} for further results and implementations. To our knowledge, the C1P has not previously been used as the global feasibility condition for a packing problem. Our algorithm follows the branch-and-price-and-check principle of \citet{LamVanHentenryck2016}, also applied by \citet{DallOlioKolisch2023}, in which conditions that complicate the decomposition are left to a checker and enforced by cuts.
+
+\DIFadd{Thus, although existing models address packing conflicts, group membership, or particular forms of contiguity, none of the models reviewed here combines heterogeneous groups, arbitrary pairwise conflicts, and contiguity in a common, decision-dependent bin order. This combination motivates the formulation and algorithm developed below.}
+
+\subsection{Contributions and organization}\label{sec:contrib}
+\comNB{Contribution 2 has been focused on the main algorithmic novelty rather than listing all implementation mechanisms. Contribution 3 now distinguishes observed component activity from causal effectiveness, which requires Section 5.4 experiments.}
+
+
+To the best of our knowledge, the combination of groups with heterogeneous
+item widths, arbitrary pairwise conflicts, and a hard group-contiguity
+requirement on a bin order chosen as part of the solution has not been
+addressed before. The main challenge is to select locally feasible bin
+patterns that together admit a group-contiguous order. The contributions
+of this paper are as follows.
+
+\begin{enumerate}
+\item We introduce the GCBPC and characterize group contiguity through
+the C1P of the group--bin incidence matrix. We show that only the
+\emph{group mask} of a pattern, that is, the set of groups it contains,
+matters for realizability, and that repeated masks can be compressed,
+which yields a formulation ($\Ftwo$) over position-free patterns and
+masks whose contiguity constraints are inequalities over inclusion-minimal
+forbidden mask collections.
+
+\item \DIFadd{We develop an exact branch-price-and-cut-and-check algorithm
+(BPCC) for $\Ftwo$. A PQ-tree-type oracle checks whether the group masks
+of each integer pattern selection admit a group-contiguous order. When
+the check fails, a sequential-deletion procedure extracts a forbidden
+mask collection and yields a mask-level feasibility cut that can be
+reused across selections containing that collection. We establish an
+upper bound on the number of oracle calls required by this procedure.
+A pattern-level feasibility cut immediately excludes the detected
+selection even when the associated mask variables are fractional.
+The search uses a hybrid branching scheme on masks, item--mask
+assignments, and item pairs, with a feasibility-restoration procedure
+for branching-induced infeasibility. The label-setting pricing algorithm
+uses closure-based extensions, completion bounds, and a dominance rule
+that accounts for the branching restrictions. At the root, we combine
+reduced-cost-based pattern enumeration and a C1P-aware primal heuristic
+with an exact target-$K$ dynamic programming check (K-check). If optimality
+remains unproven after the check, BPCC attempts branch-and-cut on the
+root pattern pool (Root BC). We prove the correctness of the algorithm.}
+
+\item We report a computational study on 720 generated instances with
+up to 80 items, 8 groups, and conflict densities up to 0.8.
+BPCC finds an incumbent for every instance and solves \DIFadd{631}
+instances to proven optimality, compared with 337 for a compact
+mixed-integer formulation solved by CPLEX. The mean computation times
+are \DIFadd{338.8} and 1{,}033.2 seconds, respectively, counting
+time-outs at the 1,800-second limit.
+\DIFadd{We also compare alternative root strategies and evaluate the
+root primal heuristic and additional mask-level cuts through ablation
+experiments.}
+\end{enumerate}
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:formulation} introduces masks, the C1P characterization,
+and formulation $\Ftwo$. Section~\ref{sec:node} presents the separation,
+branching, and pricing problems at a generic node of the search tree.
+Section~\ref{sec:details} describes the BPCC algorithm, including
+K-check and Root BC, the pricing algorithm, the handling of infeasible
+nodes, and the primal heuristic. Section~\ref{sec:comp} reports the
+computational study and Section~\ref{sec:concl} concludes.
+Appendix~\ref{app:notation} summarizes the notation,
+Appendix~\ref{app:F1} gives the compact formulation used as a benchmark,
+Appendix~\ref{app:proofs} contains the proofs, and
+Appendix~\ref{app:pseudo} contains the pseudocode.
+% To the best of our knowledge, the combination of groups with heterogeneous
+% item widths, arbitrary pairwise conflicts, and a hard group-contiguity
+% requirement on a bin order chosen as part of the solution has not been
+% addressed before. The main challenge is to select locally feasible bin
+% patterns that together admit a group-contiguous order. The contributions
+% of this paper are as follows.
+% \begin{enumerate}
+% \item We introduce the GCBPC and characterize group contiguity through the C1P of the group--bin incidence matrix. We show that only the \emph{group mask} of a pattern, that is, the set of groups it contains, matters for realizability, and that repeated masks can be compressed, which yields a formulation ($\Ftwo$) over position-free patterns and masks whose contiguity constraints are inequalities over inclusion-minimal forbidden mask collections.
+% \item \DIFadd{We develop an exact branch-price-and-cut-and-check algorithm
+% (BPCC) for $\Ftwo$. A PQ-tree-type oracle checks whether the group masks
+% of each integer pattern selection admit a group-contiguous order. When
+% the check fails, a sequential-deletion procedure extracts a forbidden
+% mask collection and yields a mask-level feasibility cut that can be
+% reused across selections containing that collection. We establish an
+% upper bound on the number of oracle calls required by this procedure.
+% A pattern-level feasibility cut immediately excludes the detected
+% selection even when the associated mask variables are fractional.
+% The search uses a hybrid branching scheme on masks, item--mask
+% assignments, and item pairs, with a feasibility-restoration procedure
+% for branching-induced infeasibility. The label-setting pricing algorithm
+% uses closure-based extensions, completion bounds, and a dominance rule
+% that accounts for the branching restrictions. We combine reduced-cost-based pattern enumeration with
+% branch-and-cut on the resulting root pattern pool (Root BC). A C1P-aware primal heuristic
+% seeks group-contiguous packings. We prove the
+% correctness of each component.}
+
+
+% \item We report a computational study on 720 generated instances with up to 80 items, 8 groups, and conflict densities up to 0.8. BPCC solves 569 instances to proven optimality, against 337 for a compact mixed-integer formulation solved by CPLEX, with a mean time of 367 against 1{,}033 seconds, and it finds an incumbent for every instance. \DIFadd{The study also reports detailed statistics on the behavior of these algorithmic components.}
+% \end{enumerate}
+% The remainder of this paper is organized as follows. Section~\ref{sec:formulation} introduces masks, the C1P characterization, and formulation $\Ftwo$. Section~\ref{sec:node} presents the separation, branching, and pricing problems at a generic node of the search tree, and Section~\ref{sec:details} describes the BPCC algorithm, Root BC, the pricing algorithm, the handling of infeasible nodes, and the primal heuristic. Section~\ref{sec:comp} reports the computational study and Section~\ref{sec:concl} concludes. Appendix~\ref{app:notation} summarizes the notation, Appendix~\ref{app:F1} gives the compact formulation used as a benchmark, Appendix~\ref{app:proofs} contains all proofs, and Appendix~\ref{app:pseudo} contains the pseudocode.
+
+\section{A Group-Mask Pattern Formulation}\label{sec:formulation}
+\comNB{Please see changes below.}
+
+\DIFadd{The compact bin-indexed formulation $\Fone$ assigns items to an
+ordered sequence of candidate bins and requires each group to occupy
+every bin from its first to its last. The full formulation is given in
+Appendix~\ref{app:F1}, and we solve it directly with CPLEX as a
+benchmark in Section~\ref{sec:comp}. The group-mask formulation
+$\Ftwo$ selects position-free patterns. Whether the selected patterns
+admit a group-contiguous order depends only on the groups present in
+each pattern.}
+
+% \DIFadd{As in the classical set-partitioning formulation of bin packing,
+% we select patterns without assigning them to specific bin positions.
+% Whether the selected patterns admit a group-contiguous order depends
+% only on which groups are present in each pattern.}
+
+\subsection{Group masks and the consecutive-ones property}\label{sec:masks}
+
+For a pattern $p\in\cP$, the \emph{group mask} $r(p)=\{g\in\cG:p\cap\cI_g\neq\emptyset\}$ is the set of groups present in $p$; more generally, $r(S)=\{g\in\cG:S\cap\cI_g\neq\emptyset\}$ for any $S\subseteq\cI$. Let $\cR=\{r(p):p\in\cP\}$ be the set of \emph{feasible masks}, and for $r\in\cR$ let $\cP(r)=\{p\in\cP:r(p)=r\}$. Every nonempty subset of a feasible mask is feasible, since removing from a pattern all items of some groups yields a pattern. For a set of patterns $\bar\cP$, let $\cR(\bar\cP)=\{r(p):p\in\bar\cP\}$ be the set of its distinct masks. For a set of masks $C\subseteq\cR$, the \emph{group--mask incidence matrix} $A^{C}\in\{0,1\}^{\cG\times C}$ has $A^{C}_{gr}=1$ if and only if $g\in r$.
+
+\begin{defn}
+A binary matrix $A$ has the C1P (for rows) if there is a permutation of its columns after which the ones of every row are consecutive; any such permutation is a \emph{C1-order} of $A$.
+\end{defn}
+
+The group--bin incidence matrix of an ordered packing $p_1,\ldots,p_q$ has columns $r(p_1),\ldots,r(p_q)$. Since identical columns can always be placed next to each other, only the distinct masks matter.
+
+\begin{prop}[C1P characterization of group contiguity]\label{prop:c1p}
+A packing $\bar\cP$ is group-contiguous if and only if $A^{\cR(\bar\cP)}$ has the C1P. If $\psi$ is a C1-order of $A^{\cR(\bar\cP)}$, then listing, for each mask in the order $\psi$, all patterns of $\bar\cP$ with that mask gives a group-contiguous bin order.
+\end{prop}
+
+The C1P of a matrix is inherited by every column submatrix. Hence the family $\cC=\{C\subseteq\cR:A^{C}\text{ does not have the C1P}\}$ of \emph{forbidden mask collections} is closed under taking supersets, and we let $\Cmin$ be the set of its inclusion-minimal members. By Proposition~\ref{prop:c1p}, a packing $\bar\cP$ is group-contiguous if and only if $\cR(\bar\cP)$ contains no member of $\Cmin$. \textcolor{red}{The theorem of \citet{Tucker1972}} describes the minimal non-C1P matrices, with respect to the deletion of both rows and columns, by five explicit families; we do not use this description, because the algorithm of Section~\ref{sec:node} extracts minimal forbidden collections by direct calls to a C1P recognition oracle.
+
+In the running example, the five-bin packing of Figure~\ref{fig:ex:c} induces the masks $r(\{4\})=\{1\}$, $r(\{9,10\})=\{1,3\}$, $r(\{1,7,8\})=\{1,2\}$, and $r(\{5,6\})=r(\{2,3\})=\{2,3\}$, and
+\[
+A^{\cR(\bar\cP)}=
+\begin{array}{c|cccc}
+ & \{1\} & \{1,3\} & \{1,2\} & \{2,3\}\\\hline
+g=1 & 1 & 1 & 1 & 0\\
+g=2 & 0 & 0 & 1 & 1\\
+g=3 & 0 & 1 & 0 & 1
+\end{array}\ .
+\]
+The collection $C=\{\{1,3\},\{1,2\},\{2,3\}\}$ lies in $\Cmin$: its $3\times3$ matrix has one zero per row and column and no C1-order, while every two-column matrix has the C1P. The six-bin packing in Figure~\ref{fig:ex:b} induces masks with C1-order $(\{1,3\},\{1,2\},\{2\})$; expanding the first mask into its three patterns yields the displayed bin order.
+
+\subsection{Formulation \texorpdfstring{$\Ftwo$}{F2}}\label{sec:F2}
+\comNB{I have an issue with the name F2. Readers encounter F2 before F1, which is confusing. Suggestion: use (MP) for the main pattern-based formulation and (CF) for the compact formulation in the appendix. This also avoids the impression that F2 is necessarily an improvement or extension of F1.}
+
+Let $\lambda_p\in\{0,1\}$, $p\in\cP$, equal 1 if pattern $p$ is selected, and let $\zeta_r\in\{0,1\}$, $r\in\cR$, equal 1 if mask $r$ is \emph{active}, that is, if at least one selected pattern has mask $r$. Let $a_{ip}=1$ if $i\in p$ and $a_{ip}=0$ otherwise, and let $M_r=\min_{g\in r}|\cI_g|$ for $r\in\cR$. The formulation is
+\begin{subequations}\label{F2}
+\begin{alignat}{3}
+(\Ftwo)\quad z(\Ftwo)=\min\ & \sum_{p\in\cP}\lambda_p \label{F2:obj}\\
+\text{s.t.}\ & \sum_{p\in\cP}a_{ip}\lambda_p=1 &\quad& \forall i\in\cI,\label{F2:cover}\\
+& \sum_{p\in\cP(r)}\lambda_p\le M_r\,\zeta_r && \forall r\in\cR,\label{F2:link1}\\
+& \zeta_r\le\sum_{p\in\cP(r)}\lambda_p && \forall r\in\cR,\label{F2:link2}\\
+& \sum_{r\in C}\zeta_r\le |C|-1 && \forall C\in\Cmin,\label{F2:c1p}\\
+& \lambda_p\in\{0,1\}\ \ \forall p\in\cP,\quad \zeta_r\in\{0,1\} && \forall r\in\cR.\label{F2:dom}
+\end{alignat}
+\end{subequations}
+Objective~\eqref{F2:obj} minimizes the number of bins. Constraints~\eqref{F2:cover} cover every item exactly once. Constraints~\eqref{F2:link1}--\eqref{F2:link2} make $\zeta_r=1$ exactly when a pattern with mask $r$ is selected; the coefficient $M_r$ is valid because the selected patterns with mask $r$ are pairwise disjoint and each contains an item of every group $g\in r$, so at most $|\cI_g|$ of them can be selected. Constraints~\eqref{F2:c1p} forbid the simultaneous activation of all masks of a forbidden collection. Since $\cC$ is closed under supersets, the inequalities indexed by $\Cmin$ dominate those of all other forbidden collections, and they are sufficient to exclude every non-C1P set of active masks. The family $\Cmin$ may be exponentially large and is not enumerated: the inequalities~\eqref{F2:c1p} are separated dynamically (Section~\ref{sec:sep}). For the running example, the forbidden collection $C=\{\{1,3\},\{1,2\},\{2,3\}\}$ gives the inequality $\zeta_{\{1,3\}}+\zeta_{\{1,2\}}+\zeta_{\{2,3\}}\le 2$, which excludes the five-bin packing of Figure~\ref{fig:ex:c}.
+
+\begin{prop}[Exactness of $\Ftwo$]\label{prop:exact}
+Every group-contiguous packing with $q$ bins defines a feasible solution of $\Ftwo$ with objective value $q$, and every feasible solution of $\Ftwo$ with objective value $q$ defines a group-contiguous packing with $q$ bins. Hence $z(\Ftwo)$ is the optimal value of the GCBPC.
+\end{prop}
+
+In integer solutions the variables $\zeta$ are determined by $\lambda$ through~\eqref{F2:link1}--\eqref{F2:link2}. They are nevertheless essential: they allow the contiguity constraints to be written in the space of masks, where a single inequality~\eqref{F2:c1p} excludes every pattern selection that induces the collection $C$, and they strengthen the linear relaxation. Formulation $\Ftwo$ involves the set $\cR$ of feasible masks, which is computed by the preprocessing of Section~\ref{sec:overview} and is fixed for the whole algorithm. A compact bin-indexed formulation of the GCBPC, denoted $\Fone$ and used as a benchmark in Section~\ref{sec:comp}, is given in Appendix~\ref{app:F1}.
+\section{Separation, Branching, and Pricing at a Node}\label{sec:node}
+\comNB{See very minor text changes below.}
+
+
+
+BPCC solves $\Ftwo$ by branch-and-price-and-cut, in which the linear relaxation of each node is solved by column and row generation and every integer pattern selection is checked by a C1P oracle. 
+We refer the reader to the book \citet{desrosiers_branch-and-price_2026} for a thorough discussion of branch-and-price solution approaches.
+This section defines the node relaxation and presents the three components that act on it: the separation of the C1P feasibility cuts, the branching rules, and the pricing problem. Their implementation is described in Section~\ref{sec:details}.
+
+\subsection{Node relaxation}\label{sec:noderelax}
+
+A node $N$ of the search tree is characterized by the branching decisions on its path from the root: \DIFadd{sets $\cI_N^+$ and $\cI_N^-$ of item pairs that must be packed together or separately, respectively}, defined based on the classical Ryan--Foster branching rule \citep{rfb}; \DIFadd{sets $\cR_N^+$ and $\cR_N^-$ of masks that must be active or inactive, respectively}; and sets $\cA_N^+$ and $\cA_N^-$ of item--mask pairs $(i,r)$ \DIFadd{specifying that the pattern covering item $i$ must or must not have mask $r$, respectively} (see \S\ref{sec:branching} for details). All six sets are empty at the root. A pattern $p$ is \emph{admissible} at $N$ if it contains both or none of the items of every pair in $\cI_N^+$, at most one item of every pair in $\cI_N^-$, its mask satisfies $r(p)\notin\cR_N^-$, and for every $i\in p$ it holds that $(i,r(p))\notin\cA_N^-$ and that $(i,r')\in\cA_N^+$ implies $r'=r(p)$. Let $\cP(N)\subseteq\cP$ be the set of admissible patterns. The \emph{node problem} $\Ftwo(N)$ is $\Ftwo$ with $\lambda_p=0$ for $p\notin\cP(N)$ and $\zeta_r=1$ for $r\in\cR_N^+$; the decisions in $\cR_N^-$, $\cI_N^\pm$, and $\cA_N^\pm$ are enforced through admissibility, and $\zeta_r=0$ for $r\in\cR_N^-$ follows from~\eqref{F2:link2}. The integer feasible solutions of $\Ftwo(N)$ are those of $\Ftwo$ that satisfy all branching decisions of $N$.
+
+
+The column-and-row generation at $N$ maintains a pool $\cP_N\subseteq\cP(N)$ of generated admissible patterns, a family $\cC_N\subseteq\cC$ of forbidden collections whose inequalities~\eqref{F2:c1p} are active, and a family $\cD_N$ of \textcolor{red}{\emph{pattern-level cuts}?}, each given by a set $S\subseteq\cP_N$ of patterns with pairwise distinct masks such that $\cR(S)\in\cC$ and written as
+\begin{equation}\label{eq:patcut}
+\sum_{p\in S}\lambda_p\le |S|-1.
+\end{equation}
+The \emph{restricted master problem} (RMP) is the linear relaxation of $\Ftwo(N)$ with $\cP$ replaced by $\cP_N$, $\Cmin$ replaced by $\cC_N$, the cuts~\eqref{eq:patcut} for $S\in\cD_N$, and $\zeta_r\ge1$ for $r\in\cR_N^+$. Its solution is denoted by $(\bar\lambda,\bar\zeta)$, and $\pi\in\mathbb R^{\cI}$, $\tau\in\mathbb R^{\cR}_{\le0}$, and $\eta\in\mathbb R^{\cR}_{\ge0}$ denote the dual variables of~\eqref{F2:cover}, of~\eqref{F2:link1} written as $\sum_{p\in\cP(r)}\lambda_p-M_r\zeta_r\le0$, and of~\eqref{F2:link2} written as $\sum_{p\in\cP(r)}\lambda_p-\zeta_r\ge0$. When no admissible pattern has negative reduced cost (Section~\ref{sec:pricing}), the RMP value is the linear-relaxation value $z_N$ of $\Ftwo(N)$ with the active cuts, and $\lceil z_N\rceil$ is a valid lower bound for the node.
+
+\subsection{Separation of the C1P feasibility cuts}\label{sec:sep}
+
+\comNB{In the next paragraph, I feel that the oracle was introduced abruptly. Since the C1P characterization is central to the paper, I recommend introducing the oracle at the end of Section 2.1, immediately after Proposition 1. Briefly state its input (a collection of masks), its output (whether the corresponding matrix satisfies C1P and, if so, a valid ordering), and its implementation using PC-trees. Section 3.2 can then refer to this previously defined procedure.}
+Separation is invoked whenever $\bar\lambda$ is integral, irrespective of whether $\bar\zeta$ is integral. Let $\bar\cP=\{p\in\cP_N:\bar\lambda_p=1\}$ and $\bar\cR=\cR(\bar\cP)$. The oracle $\textsc{CheckC1P}(A^{\bar\cR})$ decides whether $A^{\bar\cR}$ has the C1P and, if so, returns a C1-order. We use the PC-tree implementation of \citet{FinkPfretzschnerRutter2023}, configured for linear orders, which runs in time linear in the size of its input, as the PQ-tree algorithm of \citet{BoothLueker1976}. If the answer is \true, then $\bar\cP$ is a group-contiguous packing by Proposition~\ref{prop:c1p}, and the C1-order gives the bin order. Otherwise $\bar\cR\in\cC$, and an inclusion-minimal forbidden subcollection is extracted by \emph{sequential deletion} (Algorithm~\ref{alg:mindel} in Appendix~\ref{app:pseudo}): starting from $\bar C=\bar\cR$, the masks are examined once in a fixed order, and a mask is removed whenever the matrix of the remaining masks still fails the C1P.
+
+\begin{prop}[Sequential deletion]\label{prop:seqdel}
+Algorithm~\ref{alg:mindel} returns a member $\bar C$ of $\Cmin$ with $\bar C\subseteq\bar\cR$ after exactly $|\bar\cR|$ oracle calls, hence in time $O(|\bar\cR|\cdot\mathrm{size}(A^{\bar\cR}))$, where $\mathrm{size}(A)$ is the number of rows, columns, and nonzero entries of $A$.
+\end{prop}
+
+The returned collection depends on the examination order and need not have minimum cardinality. Two kinds of cuts are derived from a forbidden collection.
+
+\noindent\textbf{Mask-level cuts.}
+For any $C\in\cC$, the inequality $\sum_{r\in C}\zeta_r\le|C|-1$ is valid for $\Ftwo$. It is expressed in the mask space and is therefore reusable: it excludes every pattern selection, at any node, that induces all masks of $C$. If $\bar\zeta$ is integral, the linking constraints give $\bar\zeta_r=1$ for all $r\in\bar\cR$, and the cut associated with any forbidden $\bar C\subseteq\bar\cR$ is violated by $(\bar\lambda,\bar\zeta)$. When $\bar\lambda$ is integral, however, \eqref{F2:link1}--\eqref{F2:link2} only imply $k_r/M_r\le\bar\zeta_r\le1$, where $k_r$ is the number of selected patterns with mask $r$, so $\bar\zeta$ may be fractional and the mask-level cut need not be violated. \DIFadd{Consequently, checking only solutions with integral mask variables would postpone the rejection of some non-orderable integer pattern selections. We instead check every integral pattern selection and complement mask-level cuts with pattern-level cuts.}
+
+\comRB{Regarding strategies S1 and S2, we could eventually add some results to motivate our choice. Alternatively, we just mention that we use S2; hence, we can remove the shortcuts S1 and S2.
+}
+\comJF{Thank you for your suggestion, I prefer just mention we use S2, and remove the shortcuts of S1 and S2}
+
+\noindent\textbf{Pattern-level cuts.}
+Given $\bar C\in\Cmin$ with $\bar C\subseteq\bar\cR$, choose for every $r\in\bar C$ one representative $p_r\in\bar\cP\cap\cP(r)$ and let $S=\{p_r:r\in\bar C\}$. Any solution selecting all patterns of $S$ activates all masks of $\bar C$ and is therefore not group-contiguous, so the cut~\eqref{eq:patcut} is valid for $\Ftwo$. The current solution violates it, since $\bar\lambda_{p}=1$ for all $p\in S$, whatever the value of $\bar\zeta$. The cut involves only patterns in $\cP_N$ and thus has coefficient zero for every pattern generated later.
+
+When the oracle rejects $A^{\bar\cR}$, we use a bounded search to identify additional inclusion-minimal forbidden subcollections of $\bar\cR$ and add the corresponding mask-level cuts. The pattern-level cut is derived from a subcollection of minimum cardinality among those returned by the search or, if the search returns none, from the subcollection obtained by sequential deletion on $\bar\cR$ (Algorithm~\ref{alg:sep}).
+
+% \noindent\textbf{Additional mask-level cuts.}
+% A non-C1P mask set usually contains several forbidden subcollections. After the oracle rejects $\bar\cR$, a bounded search explores subsets of $\bar\cR$: it maintains a list of candidate mask sets initialized with $\bar\cR$; a candidate $\tilde\cR$ that fails the C1P is reduced by sequential deletion to a collection $C\in\Cmin$, and the sets $\tilde\cR\setminus\{r\}$, $r\in C$, which do not contain the whole of $C$, become new candidates. Collections already in $\cC_N$ and duplicates are discarded; the retained collections are ranked by the violation $\sum_{r\in C}\bar\zeta_r-|C|+1$ of their inequality, and at most a prescribed number of them is returned; the search is also limited in the number of candidates, oracle calls, and running time. The pattern-level cut is built from the returned collection of smallest cardinality, or from the collection extracted directly from $\bar\cR$ when the search returns none, so that one violated pattern-level cut is generated after every rejection. The complete procedure is Algorithm~\ref{alg:sep} in Appendix~\ref{app:pseudo}.
+
+\comRB{It's certainly relevant to discuss in the computational results the effectiveness of the additional cuts, Pattern-level and Additional mask-level cuts.}
+
+\subsection{Branching}\label{sec:branching}
+
+Branching is applied when the node relaxation has been solved, that is, when no admissible pattern has negative reduced cost and no cut has been generated, and $(\bar\lambda,\bar\zeta)$ is fractional. For items $i,j$ and a mask $r$ define
+\[
+\delta_{ij}=\sum_{p\in\cP}a_{ip}a_{jp}\lambda_p,\qquad
+u_{ir}=\sum_{p\in\cP(r)}a_{ip}\lambda_p,
+\]
+the fraction of solutions packing $i$ and $j$ together and the fraction of item $i$ covered by patterns of mask $r$; by~\eqref{F2:cover}, both lie in $[0,1]$ and are binary in every integer solution. Three rules are applied in the following order of priority.
+\begin{enumerate}
+\item \emph{Mask branching.} If some $\bar\zeta_r$ is fractional and branching is required, two children impose $\zeta_r=0$ and $\zeta_r=1$, i.e., $r$ is added to $\cR_N^-$ and $\cR_N^+$, respectively. The RMP may return fractional $\bar\zeta$ when $\bar\lambda$ is integral, in which case no pair $(i,j)$ with fractional $\delta_{ij}$ exists. In this case, the algorithm checks the selected patterns for the C1P.
+\item \emph{Item--mask branching.} If $\bar\zeta$ is integral and some $u_{ir}$ is fractional, two children impose $u_{ir}=0$ and $u_{ir}=1$, that is, $(i,r)$ is added to $\cA_N^-$ or to $\cA_N^+$. \DIFadd{This rule is not required for correctness, but it acts on a class of nearly interchangeable columns sharing the same mask and is intended to reduce degeneracy relative to item-pair branching alone.}
+\item \emph{Ryan--Foster branching} \citep{rfb}. If some $\delta_{ij}$ is fractional, two children impose $\delta_{ij}=1$ and $\delta_{ij}=0$, that is, $\{i,j\}$ is added to $\cI_N^+$ or to $\cI_N^-$.
+\end{enumerate}
+
+Since the columns of the RMP are distinct, a fractional $\bar\lambda$ always admits a pair with fractional $\delta_{ij}$ \citep{BarnhartEtAl1998}. Hence a branching rule applies whenever branching is required. Each application fixes a previously unfixed quantity, so the tree is finite. At a child node, the pool inherited from the parent is filtered by admissibility and the pricing problem is restricted to admissible patterns; the active cuts are inherited, and a pattern-level cut referencing a pattern that became inadmissible is implied by $\lambda_p=0$ and can be dropped. The decisions in $\cR_N^+$ cannot be imposed through pricing, which can exclude masks but cannot force the selection of a pattern with a given mask; they are imposed in the RMP by $\zeta_r\ge1$. Such a constraint may make the RMP infeasible when $\cP_N$ contains no admissible pattern with mask $r$; this is handled by the feasibility-restoration procedure of Section~\ref{sec:infeas}.
+
+\comRB{So, for correctness only 1 and 3 suffice. Hence, we could consider showing the effectiveness of 2 from a computational point of view, noting that it is not strictly necessary.}
+
+\subsection{Pricing problem}\label{sec:pricing}
+\comNB{Added an intuitive interpretation of the pricing subproblem. Be careful to distinguish its maximized dual-based pattern value from the minimized reduced cost, particularly in Appendix C.6.}
+
+
+
+The reduced cost of a pattern $p\notin\cP_N$ is $1-\sum_{i\in p}\pi_i-\tau_{r(p)}-\eta_{r(p)}$. The dual variables of the cuts~\eqref{F2:c1p} and~\eqref{eq:patcut} and of the constraints $\zeta_r\ge1$ do not appear, because these constraints involve only $\zeta$ or only patterns already in $\cP_N$; they affect pricing only through the values of $\pi$, $\tau$, and $\eta$. The pricing problem at node $N$ looks for an admissible pattern of minimum reduced cost. With binary variables $\gamma_i$ ($i\in\cI$, item $i$ is selected), $\mu_g$ ($g\in\cG$, group $g$ is present), and $\phi_r$ ($r\in\cR$, the mask of the pattern is $r$), it reads
+\begin{subequations}\label{SP}
+\begin{align}
+(\mathit{SP}(N))\quad z(\mathit{SP}(N))=\max\ & \sum_{i\in\cI}\pi_i\gamma_i+\sum_{r\in\cR}(\tau_r+\eta_r)\phi_r\label{SP:obj}\\
+\text{s.t.}\quad & \sum_{i\in\cI}w_i\gamma_i\le W,\label{SP:cap}\\
+& \gamma_i+\gamma_j\le1\quad\forall\{i,j\}\in\cE\cup\cI_N^-,\qquad \gamma_i=\gamma_j\quad\forall\{i,j\}\in\cI_N^+,\label{SP:conf}\\
+& \mu_g\le\sum_{i\in\cI_g}\gamma_i\le|\cI_g|\,\mu_g\quad\forall g\in\cG,\label{SP:group}\\
+& 1-\phi_r\le\sum_{g\in r}(1-\mu_g)+\sum_{g\notin r}\mu_g\le m\,(1-\phi_r)\quad\forall r\in\cR,\label{SP:mask}\\
+& \sum_{r\in\cR}\phi_r=1,\qquad \phi_r=0\quad\forall r\in\cR_N^-,\label{SP:one}\\
+& \gamma_i+\phi_r\le1\quad\forall(i,r)\in\cA_N^-,\qquad \gamma_i\le\phi_r\quad\forall(i,r)\in\cA_N^+,\label{SP:branch}\\
+& \gamma_i,\mu_g,\phi_r\in\{0,1\}\quad\forall i\in\cI,\ g\in\cG,\ r\in\cR.\label{SP:dom}
+\end{align}
+\end{subequations}
+Constraints~\eqref{SP:cap}--\eqref{SP:conf} impose capacity, conflicts, and the Ryan--Foster decisions. Constraints~\eqref{SP:group} set $\mu_g=1$ exactly when an item of group $g$ is selected. In~\eqref{SP:mask} the middle expression counts the groups in which $\mu$ and the mask $r$ differ, so $\phi_r=1$ exactly when $r$ is the mask of the selected items; the first constraint of~\eqref{SP:one} then excludes the empty pattern, and the second imposes the decisions of $\cR_N^-$. Constraints~\eqref{SP:branch} impose the item--mask decisions. A pattern with negative reduced cost exists if and only if $z(\mathit{SP}(N))>1$. The pricing problem is solved by the label-setting algorithm of Section~\ref{sec:labeling}.
+
+\section{Algorithmic Details}\label{sec:details}
+\comNB{The main algorithmic loop is spread across Section 4.1 and the pseudocode. Added a short roadmap and more explicit rationale for the dynamic-programming state and heuristic neighborhoods.}
+\comNB{However, I would suggest a more radical change: The algorithm combines many components, and their interactions are difficult to follow. A single flowchart here (beginning of Section 4) would be valuable. It should show preprocessing, root column generation, pattern enumeration, primal heuristic, target-\(K\) check, and the branch-price-and-cut loop (including C1P checking, pricing, and branching). If you accept this change, you should be able to considerably reduce the descriptive text of Section 4 (total length of Section 4 remains unchanged.}
+\comJF{I think if we add a flowchart, it will occupy more space.}
+
+This section presents an overview of the designed BPCC algorithm and of its main components.
+% \DIFadd{The algorithm first constructs the feasible mask set and an initial pattern pool. At each search-tree node, it alternates restricted-master optimization, C1P checking of integer pattern selections, and pricing; it then either fathoms or branches. At the root, pattern enumeration, a primal heuristic, and an exact target-$K$ check can strengthen the incumbent or certify optimality before branching. This section describes these components and their interactions.}
+
+\subsection{Overview of BPCC}\label{sec:overview}
+
+\noindent\textbf{Preprocessing.}
+The set $\cR$ of feasible masks and an initial pool are computed first. A mask $r\subseteq\cG$ is feasible if and only if there is a conflict-free selection of one item from every group $g\in r$ with total width at most $W$: such a selection is a pattern with mask $r$, and conversely, keeping one item of each group of a pattern with mask $r$ gives such a selection. For each nonempty $r\subseteq\cG$ with $\sum_{g\in r}\min_{i\in\cI_g}w_i\le W$, the groups of $r$ are processed in a fixed order, and the partial selections are extended by one item of the next group, discarding those that violate capacity or conflicts; if a selection survives, $r$ is added to $\cR$ and the selection to the initial pool as the \emph{representative} of $r$. The initial pool also contains the singleton pattern $\{i\}$ for every $i\in\cI$, which makes the root RMP feasible. The procedure examines $2^m-1$ masks and is exponential in $m$ in the worst case; it is practical for the moderate numbers of groups considered in this paper ($m\le8$), and the capacity screening and the conflict checks keep the number of partial selections small. The set $\cR$ is kept fixed in the whole tree, so that the variables $\zeta$ and the constraints~\eqref{F2:link1}--\eqref{F2:link2} are the same at every node.
+
+\noindent\textbf{Node computation.}
+At a node $N$ with data $(\cP_N,\cC_N,\cD_N)$, inherited from the parent, the relaxation is solved by Algorithm~\ref{alg:node} (Appendix~\ref{app:pseudo}). Each iteration solves the RMP. If the RMP is infeasible, the procedure of Section~\ref{sec:infeas} either proves that $\Ftwo(N)$ is infeasible, and the node is fathomed, or adds the missing columns, and the iteration restarts. If $\bar\lambda$ is integral, the separation of Section~\ref{sec:sep} is called: if cuts are returned, they are added, and the RMP is re-solved; otherwise $\bar\cP$ is a group-contiguous packing, and the incumbent is updated if $|\bar\cP|<\UB$, where $\UB$ denotes the value of the incumbent. Pricing is then called, whether $\bar\lambda$ is integral or not. If an admissible pattern of negative reduced cost is found, it is added to $\cP_N$ and the RMP is re-solved. Otherwise, the relaxation is solved: if $\bar\lambda$ is integral, $(\bar\lambda,\tilde\zeta)$, where $\tilde\zeta$ is the mask-incidence vector of $\bar\cP$, is an optimal solution of $\Ftwo(N)$ (see Proposition~\ref{prop:bpcc} below) and the node is closed; otherwise the node is fathomed if $\lceil z_N\rceil\ge\UB$ and branched on as in Section~\ref{sec:branching} otherwise.
+
+% \DIFadd{\noindent\textbf{Root node.}
+% After solving the root relaxation, we set $\LB=z_0$ and retain the
+% dual solution of the final root RMP. The value $\lceil\LB\rceil$ is
+% a global lower bound. If the root gap is open, we perform the
+% following steps before branching in the main BPCC tree.
+
+% (i)~\emph{Pattern enumeration.}
+% Let $\UB_0$ be the incumbent value at the start of enumeration.
+% By the reduced-cost argument of \citet{doi:10.1287/opre.2.4.393},
+% widely used in column generation
+% \citep{10.1007/s10107-007-0178-5,10.1007/978-3-030-17953-3_27,repec:spr:snopef:v:2:y:2021:i:2:d:10.1007_s43069-020-00047-8,BaldacciEtAl2024},
+% every pattern in a packing with fewer than $\UB_0$ bins has reduced
+% cost strictly below $\UB_0-\LB$. We run the label-setting algorithm
+% in enumeration mode (Section~\ref{sec:labeling}) to add missing
+% patterns below this threshold, subject to a cap on the number of
+% patterns generated. Let $\cP^{\mathrm{root}}$ denote the resulting
+% root pool.
+
+% (ii)~\emph{Primal heuristic.}
+% We apply the primal heuristic of Section~\ref{sec:heur} to improve
+% the incumbent.
+
+% (iii)~\emph{Root BC.}
+% If enumeration is complete and $\lceil\LB\rceil<\UB$, we apply
+% branch-and-cut to the integer master restricted to
+% $\cP^{\mathrm{root}}$, separating C1P feasibility cuts as described in
+% Section~\ref{sec:sep}. Any improving group-contiguous packing found
+% updates the incumbent. Since $\UB\le\UB_0$, complete enumeration
+% ensures that the root pool contains every pattern in any packing
+% that improves the current incumbent. Therefore, if the restricted
+% search proves that no such packing exists, the incumbent is
+% globally optimal. If the gap remains open, BPCC proceeds to
+% branching with the best incumbent found.}
+
+\DIFadd{\noindent\textbf{Root node.}
+Let $z_0$ be the value of the initial root relaxation.
+We set $\LB=z_0$, so that $\lceil\LB\rceil$ is a global lower
+bound, and retain the optimal dual solution for pattern enumeration.
+(i)~\emph{Pattern enumeration.}
+Let $\UB_0$ be the incumbent value at the start of enumeration.
+By the reduced-cost argument of \citet{doi:10.1287/opre.2.4.393},
+widely used in column generation
+\citep{10.1007/s10107-007-0178-5,10.1007/978-3-030-17953-3_27,repec:spr:snopef:v:2:y:2021:i:2:d:10.1007_s43069-020-00047-8,BaldacciEtAl2024},
+every pattern in a packing with fewer than $\UB_0$ bins has
+reduced cost at most $\UB_0-1-z_0$.
+The label-setting algorithm of Section~\ref{sec:labeling}
+enumerates missing patterns subject to a cap and adds them to the
+root pool $\cP^{\mathrm{root}}$. If enumeration exhausts the label
+queue, the pool contains every pattern that can occur in a packing
+with fewer than $\UB_0$ bins. This guarantee continues to hold
+for any smaller incumbent value. (ii)~\emph{Primal search.}
+We solve the integer master over the root pool and apply the initial
+stage of the primal heuristic of Section~\ref{sec:heur}.
+If the gap remains open, we attempt the two root checks below in order.
+If they leave the gap open, we continue the primal search and
+reoptimize the root relaxation by column generation, retaining the
+strongest valid lower bound. We then attempt the same sequence of
+checks again if $\UB>\lceil\LB\rceil$. (iii)~\emph{Target-$K$ check.}
+We apply the dynamic program of Section~\ref{sec:targetk}
+with $K=\UB-1$. If it proves that no packing with at most $K$ bins
+exists, the incumbent is optimal. If it finds a better packing,
+we update $\UB$ and repeat the check with $K=\UB-1$ while
+$\UB>\lceil\LB\rceil$. If the check leaves the gap open,
+we proceed to Root BC. (iv)~\emph{Root BC.}
+We minimize the number of bins in $\Ftwo$ over a fixed pattern pool,
+with the cutoff $\sum_p\lambda_p\le\UB-1$.
+We solve this model by branch-and-cut without pricing, using the C1P
+oracle of Section~\ref{sec:sep} to check integer candidates and
+separate feasibility cuts. If the model is proved infeasible, the
+current incumbent is optimal. If the model is solved to optimality,
+its improving packing is globally optimal.
+
+Both checks require a pool that contains every pattern that can occur
+in an improving packing. If the reduced-cost enumeration is incomplete,
+each check may attempt to enumerate all feasible patterns within its
+limits. If a check is interrupted, verified incumbent improvements
+and valid lower bounds are retained. BPCC branches if the gap is still
+open after root processing and time remains.}
+
+The following proposition states the correctness of the whole BPCC algorithm.
+\begin{prop}[Correctness of BPCC]\label{prop:bpcc}
+(a) The cuts~\eqref{F2:c1p} for $C\in\cC$ and
+\eqref{eq:patcut} for $S$ with distinct masks and
+$\cR(S)\in\cC$ are valid for $\Ftwo$. (b) Let $(\bar\lambda,\bar\zeta)$ be an optimal RMP solution
+at node $N$ with $\bar\lambda$ integral. Either the separation
+returns a pattern-level cut violated by $\bar\lambda$, or the
+selected patterns $\bar\cP$ form a group-contiguous packing
+satisfying the decisions of $N$. In the latter case, if no
+admissible pattern has negative reduced cost, then
+$(\bar\lambda,\tilde\zeta)$ is an optimal solution of $\Ftwo(N)$,
+where $\tilde\zeta$ is the mask-incidence vector of $\bar\cP$. (c) Each branching rule partitions the integer feasible set
+of $\Ftwo(N)$ into the integer feasible sets of its two children. (d) In the absence of a global time limit, BPCC terminates
+after finitely many RMP solves and returns an optimal solution
+to the GCBPC.
+\end{prop}
+
+\subsection{Target-\texorpdfstring{$K$}{K} check}\label{sec:targetk}
+
+Let $\cP^{\mathrm{root}}$ be the root pool after a complete enumeration and let $K\le\UB-1$ be a target number of bins. The check decides, by dynamic programming over $\cP^{\mathrm{root}}$, whether a group-contiguous packing with at most $K$ bins exists. A state $\omega=(\cU,\cL,\cX,k)$ describes an ordered sequence of $k$ selected patterns: $\cU\subseteq\cI$ is the set of unpacked items, $\cL\subseteq\cG$ the set of groups present in the last selected pattern ($\cL=\emptyset$ for $k=0$), and $\cX\subseteq\cG$ the set of groups whose interval has ended and that may not reappear. The initial state is $\omega_0=(\cI,\emptyset,\emptyset,0)$. At state $\omega$, the groups of $\cL$ that still have unpacked items, $\cL^{C}=\{g\in\cL:\cI_g\cap\cU\neq\emptyset\}$, must continue in the next pattern, and the admissible patterns are
+\[
+\cP^{A}(\omega)=\{p\in\cP^{\mathrm{root}}:\ p\subseteq\cU,\ r(p)\cap\cX=\emptyset,\ r(p)\cap\cL=\cL^{C}\}.
+\]
+Let $V_K(\omega)=1$ if the sequence can be completed into a group-contiguous packing with at most $K$ bins, and $0$ otherwise. Then, $V_K(\omega)=$ equals (i) 1, if $\cU=\emptyset$; (ii) 0, if $\cU\neq\emptyset\text{ and }(k=K\text{ or }w(\cU)>(K-k)W)$; (iii) $\max\limits_{p\in\cP^{A}(\omega)}V_K\bigl(\cU\setminus p,\ r(p),\ \cX\cup(\cL\setminus r(p)),\ k+1\bigr)$, otherwise;
+with $\max\emptyset=0$. The recursion is evaluated by depth-first search with memoization of the states with $V_K(\omega)=0$, so that a state reached through different sequences is expanded once. A positive answer returns the sequence of patterns as a new incumbent, as stated by the following proposition.
+
+\begin{prop}[Target-$K$ check]\label{prop:targetk}
+If the enumeration is complete, then for every $K\le\UB-1$, $V_K(\omega_0)=1$ if and only if a group-contiguous packing with at most $K$ bins exists.
+\end{prop}
+
+
+
+% \subsection{Target-\texorpdfstring{$K$}{K} check}\label{sec:targetk}
+
+% Let $\cP^{\mathrm{root}}$ be the root pool after a complete enumeration and let $K\le\UB-1$ be a target number of bins. The check decides, by dynamic programming over $\cP^{\mathrm{root}}$, whether a group-contiguous packing with at most $K$ bins exists. A state $\omega=(\cU,\cL,\cX,k)$ describes an ordered sequence of $k$ selected patterns: $\cU\subseteq\cI$ is the set of unpacked items, $\cL\subseteq\cG$ the set of groups present in the last selected pattern ($\cL=\emptyset$ for $k=0$), and $\cX\subseteq\cG$ the set of groups whose interval has ended and that may not reappear. The initial state is $\omega_0=(\cI,\emptyset,\emptyset,0)$. At state $\omega$, the groups of $\cL$ that still have unpacked items, $\cL^{C}=\{g\in\cL:\cI_g\cap\cU\neq\emptyset\}$, must continue in the next pattern, and the admissible patterns are
+% \[
+% \cP^{A}(\omega)=\{p\in\cP^{\mathrm{root}}:\ p\subseteq\cU,\ r(p)\cap\cX=\emptyset,\ r(p)\cap\cL=\cL^{C}\}.
+% \]
+% Let $V_K(\omega)=1$ if the sequence can be completed into a group-contiguous packing with at most $K$ bins, and $0$ otherwise. Then, $V_K(\omega)=$ equals (i) 1, if $\cU=\emptyset$; (ii) 0, if $\cU\neq\emptyset\text{ and }(k=K\text{ or }w(\cU)>(K-k)W)$; (iii), $\max\limits_{p\in\cP^{A}(\omega)}V_K\bigl(\cU\setminus p,\ r(p),\ \cX\cup(\cL\setminus r(p)),\ k+1\bigr)$, otherwise;
+% with $\max\emptyset=0$. The recursion is evaluated by depth-first search with memoization of the states with $V_K(\omega)=0$, so that a state reached through different sequences is expanded once. A positive answer returns the sequence of patterns as a new incumbent, as stated by the following proposition.
+
+% \begin{prop}[Target-$K$ check]\label{prop:targetk}
+% If the enumeration is complete, then for every $K\le\UB-1$, $V_K(\omega_0)=1$ if and only if a group-contiguous packing with at most $K$ bins exists.
+% \end{prop}
+
+% \comRB{Is this faster than the BPPC  used as a branch-and-cut (no pricing is needed) over the restricted set $\cP^{\mathrm{root}}$?}
+
+\subsection{Pricing algorithm}\label{sec:labeling}
+\comNB{Consider adding a compact worked label-extension example if space permits. Explicitly distinguish the pricing value from reduced cost, including its use in the online supplement.}
+
+
+
+% \DIFdel{The pricing problem $\mathit{SP}(N)$ is solved by a label-setting algorithm that considers the items in index order and, for each, decides whether to select it or to skip it.}
+\DIFadd{The pricing problem $\mathit{SP}(N)$ is solved by a label-setting algorithm that processes items in index order, choosing whether to include or exclude each item. A label stores the current partial pattern and the items that remain eligible for selection.} The same algorithm is used in three modes: \emph{exact} pricing, which returns a pattern of maximum value; \emph{multi-column} pricing, which additionally returns other patterns of value close to the maximum; and \emph{enumeration}, used at the root as described above. At node $N$, let $\cQ(i)$ denote the \emph{closure} of item $i$, the set of items connected to $i$ in the graph $(\cI,\cI_N^+)$; an admissible pattern contains a closure entirely or not at all, and $\cQ(i)=\{i\}$ at the root. 
+% Let $F(i)=\{j:\{i,j\}\in\cE\cup\cI_N^-\}$ and $F(S)=\bigcup_{i\in S}F(i)$ for $S\subseteq\cI$. For $S\subseteq\cI$, let $\pi(S)=\sum_{i\in S}\pi_i$ and $\chi(S)=\{r:(i,r)\in\cA_N^+\text{ for some }i\in S\}$, the set of masks forced on a pattern containing $S$; $S$ is \emph{assignment-consistent} if $|\chi(S)|\le1$ and, when $\chi(S)=\{\tilde r\}$, $r(S)\subseteq\tilde r$ and $(i,\tilde r)\notin\cA_N^-$ for all $i\in S$. Let $\sigma(r)=\tau_r+\eta_r$ for $r\in\cR$ and $\sigma(\emptyset)=0$.
+\textcolor{red}{Let $F(i)=\{j:\{i,j\}\in\cE\cup\cI_N^-\}$.
+For $S\subseteq\cI$, write
+$F(S)=\bigcup_{i\in S}F(i)$,
+$\pi(S)=\sum_{i\in S}\pi_i$, and
+$\mathcal T_N(S)=\{p\setminus S:p\in\cP_N,\ S\subseteq p\}$,
+where $\mathcal T_N(S)$ contains the residual item sets of
+existing patterns containing $S$.
+The set $\chi(S)=\{r:(i,r)\in\cA_N^+
+\text{ for some }i\in S\}$ records the masks forced on a
+pattern containing $S$.
+We call $S$ \emph{assignment-consistent} if $|\chi(S)|\le1$
+and, when $\chi(S)=\{\tilde r\}$,
+$r(S)\subseteq\tilde r$ and $(i,\tilde r)\notin\cA_N^-$
+for all $i\in S$.
+Let $\sigma(r)=\tau_r+\eta_r$ for $r\in\cR$
+and $\sigma(\emptyset)=0$.}
+
+\noindent\textbf{Labels.}
+A label $L=(\cV(L),j(L),\cO(L))$ represents a partial pattern: $\cV(L)$ is the set of selected items, $j(L)$ the index of the last item considered, and $\cO(L)\subseteq\{j(L)+1,\ldots,n\}$ the set of items that can still be selected. The following invariant is maintained: $\cO(L)$ is a union of closures, and for every $k\in\cO(L)$ the set $\cV(L)\cup\cQ(k)$ has width at most $W$, contains no pair of $\cE\cup\cI_N^-$, and is assignment-consistent. We write $l(L)=w(\cV(L))$,
+$r(L)=r(\cV(L))$ (the mask of the partial pattern),
+$\chi(L)=\chi(\cV(L))$,
+$\mathcal T_N(L)=\mathcal T_N(\cV(L))$, and
+\[
+\bar c(L)=\pi(\cV(L))+\sigma(r(L)),
+\]
+the value of the objective~\eqref{SP:obj} at the pattern $\cV(L)$; note that $r(L)\in\cR\cup\{\emptyset\}$, since $\cV(L)$ is a pattern or empty. The initial label is $L^0=(\emptyset,0,\cO^0)$, where $\cO^0$ contains the items $k$ such that $\cQ(k)$ satisfies the invariant. A label with $\cO(L)=\emptyset$ is \emph{complete}. Otherwise, let $i=\min\cO(L)$ and $Q=\cQ(i)$; two labels are created:
+\begin{align*}
+L^{\mathrm{take}}&=\bigl(\cV(L)\cup Q,\ i,\ \{k\in\cO(L)\setminus Q:\ \cV(L)\cup Q\cup\cQ(k)\text{ satisfies the invariant}\}\bigr),\\
+L^{\mathrm{skip}}&=\bigl(\cV(L),\ i,\ \cO(L)\setminus Q\bigr).
+\end{align*}
+The final mask of any completion of $L$ lies between $r(L)$ and $U(L)=r(L)\cup\bigcup_{k\in\cO(L)}r(\cQ(k))$ and must be a feasible mask that is not forbidden and is compatible with the assignment decisions. Let
+\begin{align*}
+\cK(L)&=\{r\in\cR\setminus\cR_N^-:\ r(L)\subseteq r\subseteq U(L),\ \chi(L)\subseteq\{r\}\},\\
+\cN(L)&=\{r\in\cR:\ (i,r)\in\cA_N^-\text{ for some }i\in\cV(L)\},
+\end{align*}
+and $\cH(L)=\cK(L)\setminus\cN(L)$, the set of masks a completion of $L$ may have. A complete label defines an admissible pattern if and only if $\cV(L)\neq\emptyset$ and $r(L)\in\cH(L)$; its value is $\bar c(L)$.
+
+\noindent\textbf{Fathoming.}
+A label with $\cH(L)=\emptyset$ cannot be completed into an admissible pattern and is discarded. Otherwise, let $B(L)=\max\{\sigma(r):r\in\cH(L)\}$, let $\overline{kp}_1(L)$ be the optimal value of the 0--1 knapsack problem with items $\{j(L)+1,\ldots,n\}$, profits $\pi_i$, weights $w_i$, and capacity $W-l(L)$, and let $\overline{kp}_2(L)$ be the optimal value of the linear relaxation of the knapsack problem with items $\cO(L)$ and the same profits, weights, and capacity. Any completion of $L$ adds a set of items of $\cO(L)\subseteq\{j(L)+1,\ldots,n\}$ of width at most $W-l(L)$ and ends with a mask in $\cH(L)$, so
+\[
+\mathit{ub}(L)=\bar c(L)+\min\{\overline{kp}_1(L),\overline{kp}_2(L)\}+\max\{0,\ B(L)-\sigma(r(L))\}
+\]
+is an upper bound on the value of every admissible pattern obtained
+from $L$. The bound $\overline{kp}_1$ is independent of $\cO(L)$ and
+is precomputed by dynamic programming for all $j$ and residual
+capacities, whereas $\overline{kp}_2$ is computed greedily. Let $t$ be the pattern-value threshold. We set $t=1$ for regular
+pricing, $t=0$ for Phase-I pricing, and $t=1-(\UB_0-1-z_0)$
+for root enumeration. Only admissible patterns outside $\cP_N$
+are eligible for return. Let $z^{\mathrm{best}}$ be the highest value
+among such patterns found so far, initialized to $-\infty$. In exact mode, a label is discarded if
+$\mathit{ub}(L)\le\max\{t,z^{\mathrm{best}}\}$. Labels are processed
+by increasing $j(L)$, and the dominance rule below applies to labels
+with the same $j$. The algorithm returns a maximum-value pattern
+if its value exceeds $t$ and returns $\emptyset$ otherwise. In multi-column mode, a label is discarded if $\mathit{ub}(L)\le t$
+or $\mathit{ub}(L)<z^{\mathrm{best}}-\varepsilon$. The algorithm
+returns patterns with values in
+$[z^{\mathrm{best}}-\varepsilon,z^{\mathrm{best}}]$ that exceed $t$.
+In enumeration mode, a label is discarded if $\mathit{ub}(L)<t$,
+and the algorithm returns patterns with value at least $t$.
+Both modes use a best-bound queue and stop when the remaining
+label bounds rule out any further qualifying patterns or when the
+prescribed output limit is reached.
+
+\DIFadd{The following dominance rule further reduces the number of labels explored in exact pricing.}
+
+% \begin{prop}[Dominance]\label{prop:dom}
+% Let $L_1$ and $L_2$ be labels with $j(L_1)=j(L_2)$, $r(L_1)=r(L_2)$, $\chi(L_1)\subseteq\chi(L_2)$, $\cN(L_1)\cap\cK(L_2)\subseteq\cN(L_2)$, $l(L_1)\le l(L_2)$, $\bar c(L_1)\ge\bar c(L_2)$, and $\cO(L_1)\supseteq\cO(L_2)$. Then every admissible pattern obtained by completing $L_2$ has value at most that of an admissible pattern obtained by completing $L_1$, and $L_2$ can be discarded.
+% \end{prop}
+
+\begin{prop}[Dominance]\label{prop:dom}
+Let $L_1$ and $L_2$ be labels with
+$j(L_1)=j(L_2)$, $r(L_1)=r(L_2)$,
+$\chi(L_1)\subseteq\chi(L_2)$,
+$\cN(L_1)\cap\cK(L_2)\subseteq\cN(L_2)$,
+$l(L_1)\le l(L_2)$,
+$\bar c(L_1)\ge\bar c(L_2)$,
+$\cO(L_1)\supseteq\cO(L_2)$, and
+$\mathcal T_N(L_1)\subseteq\mathcal T_N(L_2)$.
+Then every admissible pattern outside $\cP_N$ obtained
+by completing $L_2$ has value at most that of an admissible
+pattern outside $\cP_N$ obtained by completing $L_1$.
+Consequently, $L_2$ can be discarded in exact pricing.
+\end{prop}
+
+\subsection{Infeasibility handling}\label{sec:infeas}
+
+\DIFadd{The RMP at node $N$ may be infeasible even when the full node problem $\Ftwo(N)$ is feasible. For example, the current pool $\cP_N$ may lack an admissible pattern with a required mask $r\in\cR_N^+$.}
+% \DIFdel{The RMP at node $N$ can be infeasible for two reasons: $\Ftwo(N)$ is infeasible, or the pool $\cP_N$ lacks patterns required by the branching decisions, typically a pattern with a mask $r\in\cR_N^+$.}\DIFadd{An infeasible RMP does not necessarily imply that the node problem $\Ftwo(N)$ is infeasible: the current pool $\cP_N$ may simply lack admissible patterns needed to satisfy branching decisions, particularly the activation of a mask $r\in\cR_N^+$.}
+Four sufficient conditions for the infeasibility of $\Ftwo(N)$ are tested first, and the node is fathomed if one holds: $\cR_N^+$ contains a collection of $\cC_N$; a closure $\cQ(i)$ has width larger than $W$ or contains a pair of $\cE\cup\cI_N^-$; a closure is not assignment-consistent; or some $r\in\cR_N^+$ contains a group $g$ none of whose items can belong to a pattern of mask $r$ because of the item--mask decisions. Otherwise, a Phase-I column generation is run (Algorithm~\ref{alg:phase1} in Appendix~\ref{app:pseudo}). The Phase-I master replaces~\eqref{F2:cover} by $\sum_{p\in\cP_N}a_{ip}\lambda_p+s_i^+-s_i^-=1$ with $s_i^\pm\ge0$, and $\zeta_r=1$ by $\zeta_r+e_r\ge1$ with $e_r\ge0$ for $r\in\cR_N^+$, keeps all other constraints, and minimizes $\sum_i(s_i^++s_i^-)+\sum_{r\in\cR_N^+}e_r$; it is always feasible. Phase-I pricing uses $\mathit{SP}(N)$ with the Phase-I duals and
+threshold $t=0$, since pattern variables have zero objective
+coefficients in the Phase-I master. If the Phase-I value reaches zero, the enlarged pool makes the RMP feasible and the node loop resumes; if no Phase-I column of negative reduced cost exists while the value is positive, the linear relaxation of $\Ftwo(N)$ over $\cP(N)$ is infeasible, and the node is fathomed.
+
+\subsection{Primal heuristic}\label{sec:heur}
+
+% A C1P-aware primal heuristic is applied at the root node to the incumbent, whose patterns are ordered by the C1-order returned by the oracle, say $p_1,\ldots,p_{\bar q}$. Two neighborhoods are explored in sequence. The \emph{interval-reconstruction} neighborhood, in the spirit of large neighborhood search \citep{PisingerRopke2010}, selects an interval $p_s,\ldots,p_{s+d-1}$ of $d$ consecutive bins, frees its items, generates a pool of patterns over these items, and solves an integer version of $\Ftwo$ restricted to this pool with the constraint that at most $d-1$ patterns be selected, the other bins being fixed. The masks of a candidate replacement are combined with those of the fixed bins and checked by the oracle; every forbidden collection detected is projected onto the selectable masks and added as a cut to the restricted model, which is re-solved. The \emph{pattern-exchange} neighborhood, in the spirit of local branching \citep{FischettiLodi2003}, solves the integer RMP over the current root pool with the constraints $\sum_{p\in\bar\cP^*}\lambda_p\ge\bar q-k$ and $\sum_{p}\lambda_p\le\bar q-1$, where $\bar\cP^*$ is the incumbent pattern set, for increasing values of $k$; non-C1P integer solutions are eliminated by the separation of Section~\ref{sec:sep}. The search restarts from the first neighborhood after every improvement. Every candidate is verified for exact coverage, capacity, conflicts, and the C1P before being allowed to replace the incumbent. 
+
+\DIFadd{A C1P-aware primal heuristic is applied at the root node to the incumbent, whose patterns are ordered by the C1-order returned by the oracle, say $p_1,\ldots,p_{\bar q}$. When $n/m<4$, a short LP-guided search first reconstructs intervals spanning selected groups. The \emph{interval-reconstruction} neighborhood, in the spirit of large neighborhood search \citep{PisingerRopke2010}, selects an interval $p_s,\ldots,p_{s+d-1}$ of $d$ consecutive bins, frees its items, generates a pool of patterns over these items, and solves an integer version of $\Ftwo$ restricted to this pool with the constraint that at most $d-1$ patterns be selected, the other bins being fixed. The masks of a candidate replacement are combined with those of the fixed bins and checked by the oracle. Every forbidden collection detected is projected onto the selectable masks and added as a cut to the restricted model, which is re-solved. Each restart of the interval search starts from the current incumbent. If the gap remains open after the first root checkpoint and time permits, the \emph{pattern-exchange} neighborhood, in the spirit of local branching \citep{FischettiLodi2003}, solves the integer RMP over the root pool augmented with the incumbent patterns. For increasing values of $k$, it imposes $\sum_{p\in\bar\cP^*}\lambda_p\ge\bar q-k$ and $\sum_p\lambda_p\le\bar q-1$, where $\bar\cP^*$ is the current incumbent pattern set and $\bar q=|\bar\cP^*|$. Non-C1P integer solutions are eliminated by the separation of Section~\ref{sec:sep}. If the gap is still open and time remains, we apply a mask-level variant of \emph{relaxation-induced neighborhood search} (RINS) \citep{DannaRothbergLePape2005}, using the initial root LP to guide which incumbent masks to retain and which alternative masks to consider. Every candidate is verified for exact coverage, capacity, conflicts, and the C1P before being allowed to replace the incumbent.}
+
+\section{Computational Study}\label{sec:comp}
+
+The study compares BPCC with CPLEX applied directly to the compact
+formulation $\Fone$ in Appendix~\ref{app:F1} and quantifies the
+behavior of the main components of BPCC. All algorithms were
+implemented in C\# under .NET~8.0 and run on a computer with an
+Intel Core i9-14900K processor (3.20\,GHz) and 64\,GB of RAM under
+Windows~11. We used IBM ILOG CPLEX 22.1.1 to solve $\Fone$, the
+restricted master problems, the integer programs of the primal
+heuristic, and \DIFadd{the fixed-pool model in Root BC}. Each run
+used a single thread and a global time limit of 1,800 seconds.
+\DIFadd{Reduced-cost pattern enumeration was capped at 10,000 new
+patterns. The time limit for each call to K-check or Root BC was
+the smaller of 60 seconds and the remaining global time.}
+The source code, instances, and detailed results are available at
+\url{https://github.com/Jeff-Youngg/G1DCBP}.
+
+\subsection{Instances}\label{sec:instances}
+
+ % Instances are generated by varying four characteristics: the number of items $n\in\{30,50,80\}$, the number of groups $m\in\{3,5,8\}$, the capacity ratio $\theta=W/\bar w\in\{3,6\}$, where $W=30$ and $\bar w$ is the mean item width, and the conflict density $\rho=|\cE|/\binom{n}{2}\in\{0.2,0.4,0.6,0.8\}$. Item widths are integers in $[2,13]$ drawn so that $W/\bar w$ is close to $\theta$; $\theta=3$ gives tight and $\theta=6$ loose capacities. Conflict pairs are drawn uniformly at random among all item pairs, and items are assigned to groups in round-robin order, so that group sizes differ by at most one. Ten instances are generated for each of the 72 combinations, giving 720 instances; each combination of two parameters identifies a class of 60 instances (for $(\rho,n)$ and $(\rho,m)$) or 120 instances (for $(m,\theta)$ and $(n,\theta)$).
+
+% \textcolor{red}{Instances are generated by varying four characteristics:
+% the number of items $n\in\{30,50,80\}$,
+% the number of groups $m\in\{3,5,8\}$,
+% the target capacity ratio $\theta\in\{3,6\}$,
+% where $W=30$ and $\bar w$ is the mean item width,
+% and the conflict density
+% $\rho=|\cE|/\binom{n}{2}\in\{0.2,0.4,0.6,0.8\}$.
+% Item widths are integers in $[2,13]$ drawn so that
+% $W/\bar w$ is close to $\theta$; $\theta=3$ gives tight
+% and $\theta=6$ loose capacities.
+% Conflict pairs are drawn uniformly at random among all item
+% pairs, and items are assigned to groups in round-robin order,
+% so that group sizes differ by at most one.
+% Varying $n$ tests scalability, while varying $m$ changes the
+% number of contiguity requirements and the potential group-mask
+% space. The parameters $\theta$ and $\rho$ affect which items
+% from different groups can share a bin, linking local packing
+% feasibility to global contiguity. Balanced groups and uniformly
+% sampled conflicts provide a controlled baseline for studying
+% these interactions.
+% Ten instances are generated for each of the 72 combinations,
+% giving 720 instances; each combination of two parameters
+% identifies a class of 60 instances (for $(\rho,n)$ and
+% $(\rho,m)$) or 120 instances (for $(m,\theta)$ and
+% $(n,\theta)$).
+% The instance-generation code is also available at
+% \url{https://github.com/Jeff-Youngg/G1DCBP}.}
+
+
+\textcolor{red}{Instances are generated by varying four characteristics:
+the number of items $n\in\{30,50,80\}$,
+the number of groups $m\in\{3,5,8\}$,
+the target capacity ratio $\theta\in\{3,6\}$,
+and the conflict density
+$\rho=|\cE|/\binom{n}{2}\in\{0.2,0.4,0.6,0.8\}$.
+The bin capacity is fixed at $W=30$, and integer item widths
+in $[2,13]$ are drawn so that $W/\bar w$ is close to $\theta$,
+where $\bar w$ is the mean item width. The values $\theta=3$
+and $\theta=6$ represent relatively tight and loose capacity
+settings, respectively. Conflict pairs are drawn uniformly
+from all item pairs, and items are assigned to groups in
+round-robin order so that group sizes differ by at most one.
+Varying $n$ tests scalability, while varying $m$ changes the
+number of contiguity requirements and the potential group-mask
+space. The parameters $\theta$ and $\rho$ shape the feasible
+item combinations within a bin and hence the group masks
+available for satisfying global contiguity. Balanced groups
+and uniformly sampled conflicts provide a controlled baseline
+for studying these interactions.
+Ten instances are generated for each of the 72 parameter
+combinations, giving 720 instances. Classes defined by fixed
+values of $(\rho,n)$ or $(\rho,m)$ contain 60 instances each,
+while those defined by fixed values of $(m,\theta)$ or
+$(n,\theta)$ contain 120 instances each.}
+\DIFadd{The levels of $n$, $m$, and $\theta$ were informed by production
+data from a printed circuit board (PCB) manufacturer in China.
+The benchmark instances were generated synthetically as described above.}
+\textcolor{red}{The instance-generation code is available at
+\url{https://github.com/Jeff-Youngg/G1DCBP}.}
+
+
+
+\comRB{The choice of test instances should be explicitly motivated. Explain how the parameter settings, conflict structures, and other instance characteristics represent the problem under study, and justify whether the test set adequately covers its key features and relevant sources of computational difficulty. }
+\comJF{revised}
+% \DIFadd{This factorial synthetic design is intended to vary computational characteristics systematically, not to reproduce the distribution of geometries, group structures, or conflicts in a particular VLSI application. Its conclusions about computational performance should therefore be interpreted for these generated classes; validation on application-derived instances would provide complementary evidence.}
+
+
+\subsection{Comparison with the compact formulation $\Fone$}\label{sec:cplex}
+
+\DIFadd{This section compares BPCC with CPLEX applied directly to the
+compact formulation $\Fone$.} An instance is \emph{solved} when
+$\UB\le\lceil\LB\rceil$, where $\UB$ and $\LB$ are the final upper and
+lower bounds. For BPCC, this includes instances whose optimality is
+certified by K-check or Root BC. The final percentage gap is
+$100\max\{0,\UB-\lceil\LB\rceil\}/\UB$. A tolerance of $10^{-9}$ is
+subtracted from $\LB$ before taking its ceiling. Mean gaps include only
+instances with both final bounds available, so the two methods may
+average over different sets of instances. Times are averaged over all
+instances, with time-outs counted as 1,800 seconds.
+
+\begin{table}[t]
+\centering\small
+\caption{CPLEX on $\Fone$ versus BPCC, by conflict density and number of items.}
+\label{tab:density}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{ccr|ccc|ccc}
+\toprule
+\multirow{2}{*}{$\rho$} & \multirow{2}{*}{$n$} & \multirow{2}{*}{No.}
+& \multicolumn{3}{c|}{CPLEX} & \multicolumn{3}{c}{BPCC (default)}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+& & & Feas./Opt. & Time (s) & Gap (\%) & Feas./Opt. & Time (s) & Gap (\%)\\
+\midrule
+\multirow{3}{*}{0.2} & 30 & 60 & 60/47 & 460.9 & 1.85 & \textbf{60/60} & \textbf{11.4} & \textbf{0.00}\\
+  & 50 & 60 & 60/48 & 438.7 & 1.11 & \textbf{60/58} & \textbf{116.9} & \textbf{0.19}\\
+  & 80 & 60 & 60/39 & 688.9 & 1.31 & \textbf{60/51} & \textbf{367.0} & \textbf{0.90}\\
+\midrule
+\multirow{3}{*}{0.4} & 30 & 60 & 60/56 & 267.3 & 0.61 & \textbf{60/60} & \textbf{66.2} & \textbf{0.00}\\
+  & 50 & 60 & 60/27 & 1011.6 & 3.88 & \textbf{60/56} & \textbf{236.2} & \textbf{0.67}\\
+  & 80 & 60 & 60/16 & 1415.8 & 4.03 & \textbf{60/44} & \textbf{594.5} & \textbf{1.37}\\
+\midrule
+\multirow{3}{*}{0.6} & 30 & 60 & 60/48 & 461.3 & 1.67 & \textbf{60/60} & \textbf{117.9} & \textbf{0.00}\\
+  & 50 & 60 & 60/0 & 1800.0 & 18.11 & \textbf{60/49} & \textbf{485.5} & \textbf{1.96}\\
+  & 80 & 60 & 57/0 & 1800.0 & 35.19 & \textbf{60/34} & \textbf{905.9} & \textbf{5.77}\\
+\midrule
+\multirow{3}{*}{0.8} & 30 & 60 & 60/56 & 453.9 & 0.56 & \textbf{60/60} & \textbf{148.4} & \textbf{0.00}\\
+  & 50 & 60 & 58/0 & 1800.0 & 27.49 & \textbf{60/59} & \textbf{251.0} & \textbf{0.24}\\
+  & 80 & 60 & 14/0 & 1800.0 & 48.79 & \textbf{60/40} & \textbf{765.1} & \textbf{5.35}\\
+\midrule
+\multicolumn{2}{l}{All} & 720 & 669/337 & 1033.2 & 9.38 & \textbf{720/631} & \textbf{338.8} & \textbf{1.37}\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\textwidth}\footnotesize
+\textit{Notes.} At each root check, the default BPCC configuration
+runs K-check first and invokes Root BC only if optimality remains
+unproven. Feas./Opt. reports the numbers of instances with a feasible
+incumbent and with proven optimality, respectively. Mean times include
+all instances, with each time-out counted as 1,800 seconds. Gaps are
+expressed as percentages of the final upper bound after rounding the
+final lower bound up to an integer. The mean gap includes only
+instances with both final bounds available.
+\end{minipage}
+\end{table}
+
+Table~\ref{tab:density} groups the results by $(\rho,n)$.
+BPCC finds a feasible packing for all 720 instances and solves 631 to
+proven optimality. CPLEX finds a feasible packing for 669 instances and
+solves 337. BPCC averages 338.8 seconds versus 1{,}033.2 seconds for CPLEX,
+a reduction of 67.2\%. The mean final gaps are 1.37\% and 9.38\%,
+respectively. BPCC solves more instances and has a lower mean running
+time in every $(\rho,n)$ class. It solves all 240 instances with $n=30$
+(207 for CPLEX). For $n\in\{50,80\}$ and $\rho\in\{0.6,0.8\}$, BPCC
+solves 182 of the 240 instances and CPLEX solves none. BPCC's longest
+mean running time, 905.9 seconds, occurs at $(\rho,n)=(0.6,80)$, where
+it solves 34 instances with a mean gap of 5.77\%. At $(0.8,80)$, BPCC
+solves 40 instances and finds a feasible packing for all 60, while
+CPLEX finds a feasible packing for 14. Of the 669 instances for which
+both methods find a feasible packing, BPCC's upper bound is smaller in
+250 cases, equal in 409, and larger in 10.
+
+\begin{table}[t]
+\centering\small
+\caption{CPLEX on $\Fone$ versus BPCC, by number of groups and capacity ratio.}
+\label{tab:groups}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{ccr|ccc|ccc}
+\toprule
+\multirow{2}{*}{$m$} & \multirow{2}{*}{$\theta$} & \multirow{2}{*}{No.}
+& \multicolumn{3}{c|}{CPLEX} & \multicolumn{3}{c}{BPCC (default)}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+& & & Feas./Opt. & Time (s) & Gap (\%) & Feas./Opt. & Time (s) & Gap (\%)\\
+\midrule
+3 & 3 & 120 & 116/53 & 1095.6 & 6.01 & \textbf{120/120} & \textbf{120.2} & \textbf{0.00}\\
+3 & 6 & 120 & 111/80 & 621.6 & 7.36 & \textbf{120/120} & \textbf{127.7} & \textbf{0.00}\\
+5 & 3 & 120 & 114/35 & 1422.6 & 9.02 & \textbf{120/120} & \textbf{135.5} & \textbf{0.00}\\
+5 & 6 & 120 & 110/76 & 728.8 & 10.78 & \textbf{120/101} & \textbf{409.4} & \textbf{1.22}\\
+8 & 3 & 120 & 110/33 & 1398.3 & 9.55 & \textbf{120/92} & \textbf{522.7} & \textbf{1.50}\\
+8 & 6 & 120 & 108/60 & 932.3 & 13.85 & \textbf{120/78} & \textbf{717.5} & \textbf{5.50}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:groups} groups the results by $(m,\theta)$.
+BPCC solves all 240 instances with $m=3$ and all 120 instances with
+$(m,\theta)=(5,3)$. For $m=8$, increasing $\theta$ from 3 to 6 raises
+its mean running time from 522.7 to 717.5 seconds and its mean final gap
+from 1.50\% to 5.50\%. At $(m,\theta)=(8,6)$, BPCC solves 78 instances
+and CPLEX solves 60. BPCC solves more instances, has a lower mean
+running time, and achieves a smaller mean final gap in all six
+$(m,\theta)$ classes.
+
+\comRB{If we need space, we could consider reporting just one table between tables 2 and 3. }
+
+
+% \subsection{Behavior of the main components}\label{sec:components}
+% \comNB{What you are documenting through the statistics is how frequently components are used, not their marginal effectiveness. Please reconcile the 12 target-K outcomes listed as Missing in Table 7 and check whether the timing aggregation includes all unfinished attempts.}
+
+
+
+% Tables~\ref{tab:enum}--\ref{tab:rootbc} report statistics from the default Root BC runs.
+% Tables~\ref{tab:enum} and~\ref{tab:cuts} average over all instances in each class, including zero values.
+% The other tables specify their denominators.
+
+% \begin{itemize}
+% \item \emph{Column generation and enumeration at the root} (Table~\ref{tab:enum}).
+% The mean column-generation time at the root is 1.39 seconds, rising to 5.91 seconds for $(n,\theta)=(80,6)$.
+% Enumeration adds at least one column on 701 instances and contributes an average of 4{,}383 distinct columns
+% per instance in 0.078 seconds.
+% \item \emph{Cut separation} (Table~\ref{tab:cuts}).
+% The root master generates at least one mask-level or pattern-level cut on 533 instances.
+% It generates 51{,}954 mask-level cuts and 672 pattern-level cuts.
+% The largest mean counts of mask-level cuts occur at $m=8$ and $\rho\in\{0.6,0.8\}$.
+% \item \emph{Root large-neighborhood search} (Table~\ref{tab:heur}).
+% The heuristic improves the incumbent on 631 of the 685 instances on which it runs (92.1\%).
+% The mean gain is 3.18 bins (15.28\%) over these 685 instances.
+% The largest mean reduction, 6.9 bins, occurs at $(\rho,n)=(0.8,80)$.
+% \item \emph{Root BC} (Table~\ref{tab:rootbc}).
+% Root BC is called 667 times on 518 instances and certifies optimality for 354 of those instances (68.3\%).
+% It certifies 276 instances by finding an optimal improving packing
+% and 78 by ruling out an improvement over the incumbent.
+% These certificates account for 60.8\% of the 582 instances solved by BPCC.
+% Each call takes 30.0 seconds on average, including calls that fail to prove optimality.
+% \end{itemize}
+
+% \begin{table}[t]
+% \centering\small
+% \caption{Root column generation and pattern enumeration, by number of items and capacity ratio.}
+% \label{tab:enum}
+% \setlength{\tabcolsep}{5pt}
+% \begin{tabular}{ccrrrrrrr}
+% \toprule
+% $n$ & $\theta$ & No. & $\overline T_{\mathrm{CG}}$ (s) & $\overline P_{\mathrm{pre}}$ & $N_E^{+}$ & $\overline P_E$ & $\overline T_E$ (s) & $\overline P_{\mathrm{post}}$\\
+% \midrule
+% 30 & 3 & 120 & 0.150 & 164.0 & 106 & 440.9 & 0.002 & 604.9\\
+% 30 & 6 & 120 & 0.263 & 422.1 & 118 & 3218.4 & 0.020 & 3640.6\\
+% 50 & 3 & 120 & 0.230 & 322.9 & 119 & 3072.5 & 0.011 & 3395.4\\
+% 50 & 6 & 120 & 1.152 & 274.9 & 119 & 5642.7 & 0.084 & 5917.6\\
+% 80 & 3 & 120 & 0.608 & 561.9 & 120 & 6217.0 & 0.037 & 6778.9\\
+% 80 & 6 & 120 & 5.914 & 388.6 & 119 & 7708.8 & 0.315 & 8097.4\\
+% \midrule
+% \multicolumn{2}{l}{All} & 720 & 1.386 & 355.8 & 701 & 4383.4 & 0.078 & 4739.1\\
+% \bottomrule
+% \end{tabular}
+% \par\smallskip
+% \begin{minipage}{0.95\textwidth}\footnotesize
+% \textit{Notes.} $\overline T_{\mathrm{CG}}$: root column-generation time. $\overline P_{\mathrm{pre}}$, $\overline P_{\mathrm{post}}$: mean pool sizes before and after enumeration. $N_E^{+}$: instances with at least one enumerated pattern. $\overline P_E$, $\overline T_E$: mean number of distinct columns added by enumeration and mean enumeration time.
+% \end{minipage}
+% \end{table}
+
+% \begin{table}[t]
+% \centering\small
+% \caption{Root cut separation, by conflict density and number of groups.}
+% \label{tab:cuts}
+% \setlength{\tabcolsep}{6pt}
+% \begin{tabular}{ccrrrr}
+% \toprule
+% $\rho$ & $m$ & No. & $N_{\mathrm{cut}}$ & $\overline C_{\zeta}$ & $\overline C_{\lambda}$\\
+% \midrule
+% 0.2 & 3 & 60 & 7 & 0.20 & 0.07\\
+% 0.2 & 5 & 60 & 28 & 3.67 & 0.10\\
+% 0.2 & 8 & 60 & 36 & 30.70 & 0.33\\
+% 0.4 & 3 & 60 & 21 & 0.43 & 0.08\\
+% 0.4 & 5 & 60 & 49 & 7.37 & 0.20\\
+% 0.4 & 8 & 60 & 51 & 84.70 & 0.28\\
+% 0.6 & 3 & 60 & 42 & 1.05 & 0.28\\
+% 0.6 & 5 & 60 & 59 & 36.43 & 1.17\\
+% 0.6 & 8 & 60 & 60 & 297.72 & 0.68\\
+% 0.8 & 3 & 60 & 60 & 1.85 & 2.32\\
+% 0.8 & 5 & 60 & 60 & 54.03 & 3.53\\
+% 0.8 & 8 & 60 & 60 & 347.75 & 2.15\\
+% \midrule
+% \multicolumn{2}{l}{All} & 720 & 533 & 72.16 & 0.93\\
+% \bottomrule
+% \end{tabular}
+% \par\smallskip
+% \begin{minipage}{0.95\textwidth}\footnotesize
+% \textit{Notes.} $N_{\mathrm{cut}}$: instances with at least one root cut. $\overline C_{\zeta}$, $\overline C_{\lambda}$: mean numbers of mask-level and pattern-level cuts generated in the root master per instance.
+% \end{minipage}
+% \end{table}
+
+% \begin{table}[t]
+% \centering\small
+% \caption{Incumbent improvements from root large-neighborhood search, by conflict density and number of items.}
+% \label{tab:heur}
+% \setlength{\tabcolsep}{6pt}
+% \begin{tabular}{ccrrrrr}
+% \toprule
+% $\rho$ & $n$ & $N_H$ & $N_H^{\mathrm{imp}}$ & $\overline{\Delta U}_H$ & $\overline\delta_H$ (\%) & $\overline T_H$ (s)\\
+% \midrule
+% 0.2 & 30 & 40 & 28 & 1.12 & 14.02 & 15.31\\
+% 0.2 & 50 & 58 & 53 & 1.43 & 10.77 & 44.25\\
+% 0.2 & 80 & 59 & 57 & 1.56 & 7.48 & 77.49\\
+% 0.4 & 30 & 50 & 44 & 1.70 & 16.40 & 79.61\\
+% 0.4 & 50 & 60 & 58 & 2.93 & 18.55 & 112.12\\
+% 0.4 & 80 & 60 & 60 & 3.68 & 16.21 & 136.15\\
+% 0.6 & 30 & 58 & 50 & 1.67 & 13.00 & 118.00\\
+% 0.6 & 50 & 60 & 60 & 4.12 & 20.57 & 157.04\\
+% 0.6 & 80 & 60 & 60 & 5.73 & 20.18 & 170.36\\
+% 0.8 & 30 & 60 & 41 & 1.52 & 8.96 & 139.42\\
+% 0.8 & 50 & 60 & 60 & 4.67 & 18.03 & 171.98\\
+% 0.8 & 80 & 60 & 60 & 6.90 & 18.65 & 179.85\\
+% \midrule
+% \multicolumn{2}{l}{All} & 685 & 631 & 3.18 & 15.28 & 120.57\\
+% \bottomrule
+% \end{tabular}
+% \par\smallskip
+% \begin{minipage}{0.95\textwidth}\footnotesize
+% \textit{Notes.} Each class has 60 instances. $N_H$: instances with a recorded upper bound before ($U^{\mathrm{in}}$) and after ($U^{\mathrm{out}}$) root large-neighborhood search; $N_H^{\mathrm{imp}}$: strict improvements. $\overline{\Delta U}_H$: mean of $U^{\mathrm{in}}-U^{\mathrm{out}}$; $\overline\delta_H$: mean of $100(U^{\mathrm{in}}-U^{\mathrm{out}})/U^{\mathrm{in}}$; $\overline T_H$: mean heuristic time, over the $N_H$ instances.
+% \end{minipage}
+% \end{table}
+
+% \begin{table}[t]
+% \centering\small
+% \caption{Root BC activity and optimality certificates, by conflict density and number of items.}
+% \label{tab:rootbc}
+% \setlength{\tabcolsep}{5pt}
+% \begin{tabular}{ccrrrrr}
+% \toprule
+% $\rho$ & $n$ & Instances & Calls & Certified & Certified (\%) & Time/call (s)\\
+% \midrule
+% 0.2 & 30 & 22 & 25 & 17 & 77.3 & 24.94\\
+% 0.2 & 50 & 21 & 28 & 13 & 61.9 & 33.03\\
+% 0.2 & 80 & 32 & 43 & 16 & 50.0 & 20.19\\
+% 0.4 & 30 & 27 & 28 & 26 & 96.3 & 6.93\\
+% 0.4 & 50 & 49 & 68 & 22 & 44.9 & 41.22\\
+% 0.4 & 80 & 37 & 55 & 15 & 40.5 & 47.95\\
+% 0.6 & 30 & 51 & 53 & 51 & 100.0 & 8.88\\
+% 0.6 & 50 & 49 & 68 & 30 & 61.2 & 36.89\\
+% 0.6 & 80 & 55 & 84 & 25 & 45.5 & 43.38\\
+% 0.8 & 30 & 55 & 55 & 55 & 100.0 & 4.11\\
+% 0.8 & 50 & 60 & 80 & 44 & 73.3 & 29.85\\
+% 0.8 & 80 & 60 & 80 & 40 & 66.7 & 34.00\\
+% \midrule
+% \multicolumn{2}{l}{All} & 518 & 667 & 354 & 68.3 & 30.00\\
+% \bottomrule
+% \end{tabular}
+% \par\smallskip
+% \begin{minipage}{0.95\textwidth}\footnotesize
+% \textit{Notes.} Each class has 60 instances. Instances is the number with at least one logged Root BC call.
+% Calls counts all invocations, including a second call on the same instance.
+% Certified counts instances for which Root BC proves the optimal bin count.
+% The certification percentage uses the number of instances called as the denominator.
+% Time/call averages total time over all calls, including interrupted calls and calls with an incomplete pattern pool.
+% \end{minipage}
+% \end{table}
+
+% In total, BPCC solves 245 more instances than the compact formulation within the same time limit.
+% It proves optimality for 582 instances before branching in the main BPCC tree.
+
+% \subsection{Effectiveness of the main components}\label{sec:comp_eff}
+% \comNB{Please add controlled variants (to be discussed): complete BPCC versus (i) no item--mask branching, (ii) no additional mask-level cuts, (iii) no pattern-level cuts or an alternative integral-mask checking policy, (iv) no root enumeration/target-K check, and (v) no primal heuristic, subject to correctness. Report solved instances, capped time, final gaps, and search nodes, preferably with performance profiles. Also test target-K dynamic programming against an integer restricted-master/branch-and-cut on the fully enumerated root pool, as Roberto suggests. Do not manufacture missing results.}
+
+
+
+% \comRB{As mentioned in some of my previous comments, here we could focus on the main variants of the BPPC and provide evidence for the implementation choice. Using a plot of performance profiles instead of tables could help in saving space and improve the presentation.}
+
+% We compare Root BC, the target-$K$ dynamic-programming check (KCheck), and Non, which disables both root strategies.
+% Table~\ref{tab:root-strategies} reports the results for the 180 instances at each density.
+% At $\rho=0.4$, paired results are available for Root BC and Non.
+% The Non results come from the dedicated November 12 batch for $\rho=0.4$ and the archived baseline runs for the other densities.
+
+% At $\rho=0.2$, KCheck solves 164 instances and averages 206.5 seconds, while Root BC solves 162 instances and averages 231.5 seconds.
+% At $\rho=0.6$ and $0.8$, Root BC solves more instances and has a lower mean running time than KCheck.
+% The largest difference is at $\rho=0.8$, where Root BC solves 144 instances versus 125 for KCheck
+% and reduces the mean running time from 682.8 to 494.9 seconds.
+% Root BC solves more instances and runs faster on average than Non at all four densities.
+
+% \begin{table}[t]
+% \centering\small
+% \caption{Comparison of root strategies by conflict density.}
+% \label{tab:root-strategies}
+% \setlength{\tabcolsep}{5pt}
+% \begin{tabular}{clrrrr}
+% \toprule
+% $\rho$ & Strategy & Opt. & Mean time (s) & Mean gap (\%) & Mean nodes\\
+% \midrule
+% 0.2 & Root BC & 162 & 231.5 & 0.89 & 189.9\\
+%  & KCheck & 164 & 206.5 & 0.66 & 197.8\\
+%  & Non & 152 & 318.0 & 1.51 & 434.5\\
+% \midrule
+% 0.4 & Root BC & 142 & 461.5 & 2.90 & 608.1\\
+%  & Non & 128 & 594.6 & 3.48 & 1{,}163.2\\
+% \midrule
+% 0.6 & Root BC & 134 & 569.3 & 4.27 & 1{,}105.4\\
+%  & KCheck & 131 & 610.7 & 4.25 & 1{,}505.2\\
+%  & Non & 112 & 801.7 & 6.21 & 3{,}401.8\\
+% \midrule
+% 0.8 & Root BC & 144 & 494.9 & 3.18 & 1{,}311.0\\
+%  & KCheck & 125 & 682.8 & 4.48 & 3{,}443.7\\
+%  & Non & 99 & 933.7 & 7.16 & 5{,}824.9\\
+% \bottomrule
+% \end{tabular}
+% \par\smallskip
+% \begin{minipage}{0.95\textwidth}\footnotesize
+% \textit{Notes.} Each row includes 180 instances. Times assign 1,800 seconds to time-outs.
+% Nodes count the main BPCC search tree. Root BC can process additional nodes in the fixed-pool solver.
+% \end{minipage}
+% \end{table}
+
+\subsection{Analysis of the main BPCC components}
+\label{sec:components}\label{sec:comp_eff}
+
+\paragraph{Root strategies.}
+Figure~\ref{fig:root-strategy-profile}(a) compares four root strategies
+on all 720 instances. K-check followed by Root BC proves optimality
+for 631 instances, compared with 582 for Root BC alone, 580 for
+K-check alone, and 491 when K-check and Root BC are disabled.
+The corresponding mean times are 338.8, 439.3, 450.0, and 662.0
+seconds, counting timeouts as 1,800 seconds. We use the combined
+strategy as the default BPCC configuration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{gcbpc_component_profiles.pdf}
+\caption{Performance profiles for root strategies and root primal
+heuristics. (a) Four root strategies on all 720 instances.
+(b) Root primal heuristics enabled and disabled on 180 paired
+instances at each of $\rho=0.4$ and $0.6$, with extra mask-level cuts
+enabled and K-check as the sole root check.
+Each curve gives the fraction of instances proved optimal within
+a factor $\tau$ of the fastest proof for the same instance among
+the four strategies in (a) or the two heuristic settings at the same
+density in (b). All instances in the corresponding comparison count
+toward the denominator.}
+\label{fig:root-strategy-profile}
+\end{figure}
+
+\paragraph{Component ablations.}
+We use K-check as the sole root check in these experiments to hold
+the certification strategy fixed and avoid a subsequent Root BC
+search that could mask the effect of disabling a component.
+With extra mask-level cuts enabled, disabling root primal heuristics
+reduces the number of instances proved optimal from 160 to 138 at
+$\rho=0.4$ and from 131 to 107 at $\rho=0.6$
+(Figure~\ref{fig:root-strategy-profile}(b)). The corresponding mean
+times increase from 300.2 to 458.6 seconds and from 610.7 to 761.4
+seconds, respectively.
+
+With root primal heuristics enabled, both extra-cut settings prove
+optimality for 291 of the 360 instances across the two densities.
+Mean times are 455.4 seconds with extra cuts and 454.5 seconds
+without them, and the initial root LP bounds are identical up to
+numerical precision.
+
+\paragraph{Root-node statistics.}
+In the default runs, K-check certifies optimality for 249 instances
+and Root BC certifies a further 168. Root pattern enumeration adds
+an average of 4{,}383 distinct columns per instance, with a mean
+enumeration time of 0.076 seconds. Root large-neighborhood search
+improves the incumbent on 627 of the 684 instances on which it runs.
+The mean reduction across these 684 instances is 3.16 bins.
+
+\subsection{Structural insights from the computational experiments}
+\label{sec:solution-insights}
+
+We examine how instance characteristics affect bin requirements using all
+720 instances, with 10 instances per $(n,m,\theta,\rho)$ combination.
+For each instance, we combine the strongest available integer lower bound
+and the smallest feasible bin count from CPLEX and the default BPCC
+configuration, which runs K-check before invoking Root BC when needed.
+The bounds coincide for 641 instances. Averaging the bounds within each
+class gives an interval for its mean optimal bin count. The comparisons
+below hold the remaining parameters fixed and express changes as
+percentages of the corresponding baseline class mean.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{GCBPC_insights_hybrid.pdf}
+\caption{Conditional comparisons of mean optimal bin requirements.
+(a) Lower bounds, in percentage points, on the decrease in the relative
+advantage of $\theta=6$ over $\theta=3$ from $\rho=0.2$ to each indicated
+density at fixed $(n,m)$. Annotations are rounded down to one decimal
+place.
+(b) Percentage increase from $m=3$ to $8$ at fixed $(n,\theta,\rho)$.
+(c) Percentage increase from $\rho=0.2$ to $0.8$ at fixed $(n,m,\theta)$.
+In (b) and (c), markers show upper bounds and vertical segments extend
+to lower bounds. Small horizontal offsets separate parameter settings.
+The intervals reflect unresolved optimality.}
+\label{fig:solution-insights}
+\end{figure}
+
+Dense conflicts weaken the packing advantage of smaller items.
+With $W=30$ fixed, $\theta=6$ corresponds to smaller average widths
+than $\theta=3$. We measure this advantage as the percentage reduction
+in the mean optimal bin count relative to $\theta=3$.
+For $n=30$, the advantage declines by at least $9.1$ percentage points
+from $\rho=0.2$ to $0.4$ at all three group counts. Across all nine
+$(n,m)$ combinations, the declines relative to $\rho=0.2$ are at least
+$3.6$ percentage points at $\rho=0.6$ and $22.1$ at $\rho=0.8$.
+
+Group-count differences are more pronounced under dense conflicts for
+$n=30$ and $50$. At $\rho=0.2$, the difference in mean optimal bin count
+between $m=8$ and $m=3$ lies between zero and $0.3$ bins across the six
+$(n,\theta)$ combinations, a relative increase of at most $1.17\%$.
+At $\rho=0.8$, the increase lies between $0.7$ and $1.0$ bins for $n=30$
+and between $2.3$ and $3.0$ bins for $n=50$, across the two capacity
+ratios. For $n=80$, the increase lies in $[0.1,3.3]$ bins for $\theta=3$
+and in $[0.1,7.0]$ bins for $\theta=6$.
+
+For all six fixed $(m,\theta)$ combinations, increasing $\rho$ from
+$0.2$ to $0.8$ produces a larger percentage increase in mean optimal
+bin count at $n=30$ than at $n=80$. For example, with $m=3$ and
+$\theta=6$, mean optimal bin counts rise by $158\%$ and $70\%$,
+respectively.
+
+These results describe the generated instance classes. Increasing $n$
+at fixed $m$ also increases group sizes, and changing $m$ changes the
+generated group partition. The group-count comparison therefore captures
+the joint effect of changing the number of groups and the partition.
+
+\section{Conclusions and Future Work}\label{sec:concl}
+\comNB{Conclusion condensed to emphasize the C1P-based separation, observed performance, limitations, and defensible extensions.}
+
+
+
+% \DIFdel{We introduced the grouped contiguous bin packing problem with conflicts, in which items are partitioned into groups, are subject to pairwise conflicts, and must be packed into the minimum number of bins, with groups packed consecutively. We showed that the order exists if and only if the group--bin incidence matrix has the consecutive-ones property, and we proposed a formulation over position-free patterns whose contiguity constraints are written on the patterns' group masks and are inherited by all pattern selections that induce the same masks. The formulation is solved by a branch-price-and-cut-and-check algorithm whose integer pattern selections are checked by a C1P oracle and cut off by mask-level and pattern-level feasibility cuts, with a hybrid branching scheme, a label-setting pricing algorithm that handles all branching restrictions, a feasibility-restoration procedure, reduced-cost-based pattern enumeration with an exact dynamic-programming check, and a C1P-aware primal heuristic. For 720 instances with up to 80 items, the algorithm solves 569 to optimality, compared with 337 for a compact formulation solved by CPLEX, in about one-third the time.}
+\DIFadd{We introduced the grouped contiguous bin packing problem with conflicts and established that a selected packing admits a group-contiguous bin order exactly when its group--bin incidence matrix has the consecutive-ones property. This characterization makes it possible to separate local bin feasibility from global orderability: a pattern-based formulation handles capacity and conflicts, while dynamically generated mask- and pattern-level cuts exclude non-orderable pattern selections. Our exact BPCC algorithm, in its default configuration, proves optimality for 631 of the 720 instances, compared with 337 for CPLEX applied directly to the compact formulation. With timeouts counted
+as 1{,}800 seconds, the mean computation times are 338.8 and
+1{,}033.2 seconds, respectively, a reduction of 67.2\%.}
+
+% \DIFdel{The model and the solution framework can be extended in several directions. The checker-and-cut mechanism applies to any global condition on the selected bins that depends only on their group masks, such as a bounded number of order changes between groups, precedence between groups, or two-dimensional variants in which bins are rows of a layout; it also applies to problems whose bins have different capacities or costs, as only the pricing problem changes. On the algorithmic side, stronger lower bounds could be obtained by separating the mask-level inequalities at fractional points, for instance from the PQ-tree of a rounded mask set, and the target-$K$ check could be accelerated by state-space relaxations and by bounds on the number of bins of each group. Finally, the number of groups is introduced into the algorithm via mask enumeration, and instances with many groups require an implicit treatment of the mask set.}\DIFadd{Future work may consider alternative global orderability conditions, such as limited group transitions or precedence relations, and extensions to heterogeneous bin capacities or costs. The latter would require revisiting the pattern definitions, pricing subproblem, and potentially the master formulation. Algorithmically, promising directions include separating mask-level cuts at fractional solutions, and developing an implicit treatment of feasible masks for instances with many groups. Computational validation on application-derived instances and an isolated assessment of the cost of contiguity would also strengthen the practical interpretation of the model.}
+\DIFadd{The model and the solution framework can be extended in several
+directions. The checker-and-cut mechanism can be adapted to other
+ordering requirements that depend on the group masks of the selected
+bins, such as limits on group transitions or precedence relations
+between groups. The framework can also be adapted to two-dimensional
+layouts in which bins represent rows, and to settings with heterogeneous
+bin capacities or costs. Bin capacities enter the pricing problems, and
+bin costs determine the objective coefficients of the corresponding
+patterns in the master problem.
+
+On the algorithmic side, stronger lower bounds could be obtained by
+separating mask-level inequalities at fractional solutions. One approach
+is to apply the C1P oracle to a rounded mask set and test the resulting
+cuts for violation at the original fractional solution. Finally, an
+implicit representation of the feasible mask set could extend the
+method to instances with more groups.}
+
+\comRB{I drafted some conclusions, to be revised once the draft is completed. We will also need to check and revise the abstract, eventually.}
+
+\begingroup
+\SingleSpacedXI
+\bibliographystyle{informs2014}
+\bibliography{ref}
+\endgroup
+\newpage
+
+\begin{APPENDICES}
+
+\begin{center}
+{\fontsize{16.5}{18}\selectfont\bfseries Online Supplement}
+
+\vspace{6pt}
+
+{\fontsize{17}{19}\selectfont Consecutive Bins, Consecutive Ones: An Exact Algorithm for Grouped Contiguous Bin Packing with Conflicts}
+
+\vspace{3pt}
+
+{\normalsize Jiefu Yang, Lixin Tang, Roberto Baldacci, Nadjib Brahimi, Defeng Sun}
+
+% {\normalsize (Authors’ names blinded for peer review)}
+
+\vspace{8pt}
+
+\end{center}
+
+\OneAndAHalfSpacedXII
+
+\section{Notation}\label{app:notation}
+
+Table~\ref{tab:notation} lists the main symbols of the paper.
+
+% \begin{table}[h]
+% \centering\footnotesize
+% \caption{Main notation.}
+% \label{tab:notation}
+% \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.05}
+% \begin{tabular}{@{}lp{12.2cm}@{}}\toprule
+% Symbol & Meaning\\\midrule
+% $\cI$, $n$, $w_i$, $W$ & items, their number, width of item $i$, bin capacity; $w(S)=\sum_{i\in S}w_i$\\
+% $\cG$, $m$, $g_i$, $\cI_g$ & groups, their number, group of item $i$, items of group $g$\\
+% $\cE$, $\cE_i$ & conflicting item pairs, conflict neighborhood of item $i$\\
+% $\cP$, $a_{ip}$ & patterns (feasible bin contents), $a_{ip}=1$ iff $i\in p$\\
+% $r(S)$, $\cR$, $\cP(r)$, $\cR(\bar\cP)$ & groups present in $S\subseteq\cI$ (mask of $S$), feasible masks, patterns of mask $r$, distinct masks of a pattern set\\
+% $A^{C}$ & group--mask incidence matrix of a mask set $C$\\
+% $\cC$, $\Cmin$ & forbidden mask collections (sets $C$ with $A^C$ not C1P), inclusion-minimal ones\\
+% $\lambda_p$, $\zeta_r$, $M_r$ & pattern and mask variables of $\Ftwo$, coefficient $\min_{g\in r}|\cI_g|$\\
+% $\pi,\tau,\eta$ & dual variables of~\eqref{F2:cover}, \eqref{F2:link1}, \eqref{F2:link2}; $\sigma(r)=\tau_r+\eta_r$\\
+% $\cI_N^\pm,\cR_N^\pm,\cA_N^\pm$ & branching decisions at node $N$ (item pairs, masks, item--mask pairs)\\
+% $\cP(N)$, $\cP_N$, $\cC_N$, $\cD_N$ & admissible patterns, pool, active forbidden collections, active pattern-level cuts at $N$\\
+% $\Ftwo(N)$, $z_N$ & node problem and value of its linear relaxation with the active cuts\\
+% $\bar\lambda,\bar\zeta$, $\bar\cP$, $\bar\cR$ & RMP solution, selected patterns, their distinct masks\\
+% $\delta_{ij}$, $u_{ir}$ & Ryan--Foster and item--mask branching quantities\\
+% $\UB$, $\LB$ & value of the incumbent, value of the root linear relaxation\\
+% $\cQ(i)$, $F(S)$, $\chi(S)$ & closure of item $i$, items incompatible with $S$, masks forced on $S$ by $\cA_N^+$\\
+% $L=(\cV,j,\cO)$ & label: selected items, last index considered, selectable items; $l(L),r(L),\chi(L),\bar c(L)$ derived\\
+% $U(L)$, $\cK(L)$, $\cN(L)$, $\cH(L)$ & largest reachable mask, reachable masks, masks forbidden by $\cA_N^-$, admissible final masks\\
+% $\cP^{\mathrm{root}}$, $V_K(\omega)$ & root pool after enumeration, value function of the target-$K$ dynamic program\\
+% $\rho$, $\theta$ & conflict density and capacity ratio of the instances (Section~\ref{sec:comp})\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Main notation.}
+\label{tab:notation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lp{12.2cm}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\cI$, $n$, $w_i$, $W$
+& items, their number, width of item $i$, bin capacity;
+$w(S)=\sum_{i\in S}w_i$\\
+
+$\cG$, $m$, $g_i$, $\cI_g$
+& groups, their number, group of item $i$, items of group $g$\\
+
+$\cE$, $\cE_i$
+& conflicting item pairs, conflict neighborhood of item $i$\\
+
+$\cP$, $a_{ip}$
+& patterns (feasible bin contents), $a_{ip}=1$ iff $i\in p$\\
+
+$r(S)$, $\cR$, $\cP(r)$, $\cR(\bar\cP)$
+& groups present in $S\subseteq\cI$ (mask of $S$),
+feasible masks, patterns of mask $r$, distinct masks of a pattern set\\
+
+$A^{C}$
+& group--mask incidence matrix of a mask set $C$\\
+
+$\cC$, $\Cmin$
+& forbidden mask collections (sets $C$ with $A^C$ not C1P),
+inclusion-minimal ones\\
+
+$\lambda_p$, $\zeta_r$, $M_r$
+& pattern and mask variables of $\Ftwo$,
+coefficient $\min_{g\in r}|\cI_g|$\\
+
+$\pi,\tau,\eta$
+& dual variables of~\eqref{F2:cover}, \eqref{F2:link1},
+\eqref{F2:link2}; $\sigma(r)=\tau_r+\eta_r$\\
+
+$\cI_N^\pm,\cR_N^\pm,\cA_N^\pm$
+& branching decisions at node $N$
+(item pairs, masks, item--mask pairs)\\
+
+$\cP(N)$, $\cP_N$, $\cC_N$, $\cD_N$
+& admissible patterns, pool, active forbidden collections,
+active pattern-level cuts at $N$\\
+
+$\Ftwo(N)$, $z_N$
+& node problem and value of its linear relaxation with the active cuts\\
+
+$\bar\lambda,\bar\zeta$, $\bar\cP$, $\bar\cR$
+& RMP solution, selected patterns, their distinct masks\\
+
+$\delta_{ij}$, $u_{ir}$
+& Ryan--Foster and item--mask branching quantities\\
+
+$\UB$, $\LB$
+& value of the incumbent, value of the root linear relaxation\\
+
+$\cQ(i)$, $F(S)$, $\chi(S)$
+& closure of item $i$, items incompatible with $S$,
+masks forced on $S$ by $\cA_N^+$\\
+
+$\mathcal T_N(S)$, $\mathcal T_N(L)$
+& residual item sets
+$\mathcal T_N(S)=\{p\setminus S:p\in\cP_N,\ S\subseteq p\}$;
+$\mathcal T_N(L)=\mathcal T_N(\cV(L))$\\
+
+$L=(\cV,j,\cO)$
+& label: selected items, last index considered, selectable items;
+$l(L),r(L),\chi(L),\mathcal T_N(L),\bar c(L)$ derived\\
+
+$U(L)$, $\cK(L)$, $\cN(L)$, $\cH(L)$
+& upper bound on final masks, candidate final masks,
+masks excluded by selected items' negative assignments,
+remaining candidate final masks\\
+
+$\cP^{\mathrm{root}}$, $V_K(\omega)$
+& root pool after enumeration,
+value function of the target-$K$ dynamic program\\
+
+$\rho$, $\theta$
+& conflict density and capacity ratio of the instances
+(Section~\ref{sec:comp})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Compact Formulation \texorpdfstring{$\Fone$}{F1}}\label{app:F1}
+
+Formulation $\Fone$ assigns items to an ordered sequence of candidate bins and imposes contiguity directly on this sequence, in the spirit of the bin-indexed formulations of the 1CBP \citep{BelovEtAl2009,AkcayDelorme2025}. Packing every item in its own bin and ordering the bins group by group gives a feasible solution, so $n$ bins suffice; let $\cB=\{1,\ldots,n\}$. Variable $y_b\in\{0,1\}$ equals 1 if bin $b$ is used, $x_{ib}\in\{0,1\}$ equals 1 if item $i$ is assigned to bin $b$, $h_{gb}\in\{0,1\}$ equals 1 if bin $b$ contains an item of group $g$, and $\alpha_{gb},\beta_{gb}\in\{0,1\}$ equal 1 if bin $b$ is, respectively, the first and the last bin containing group $g$.
+\begin{subequations}\label{F1}
+\begin{alignat}{3}
+(\Fone)\quad z(\Fone)=\min\ & \sum_{b\in\cB}y_b\label{F1:obj}\\
+\text{s.t.}\ & \sum_{b\in\cB}x_{ib}=1 && \forall i\in\cI,\label{F1:assign}\\
+& \sum_{i\in\cI}w_ix_{ib}\le Wy_b && \forall b\in\cB,\label{F1:cap}\\
+& x_{ib}+x_{jb}\le1 && \forall\{i,j\}\in\cE,\ b\in\cB,\label{F1:conf}\\
+& x_{ib}\le h_{g_ib} && \forall i\in\cI,\ b\in\cB,\label{F1:h1}\\
+& h_{gb}\le\sum_{i\in\cI_g}x_{ib} && \forall g\in\cG,\ b\in\cB,\label{F1:h2}\\
+& \sum_{b\in\cB}\alpha_{gb}=\sum_{b\in\cB}\beta_{gb}=1 && \forall g\in\cG,\label{F1:ab}\\
+& \sum_{k=1}^{b}\alpha_{gk}-\sum_{k=1}^{b-1}\beta_{gk}=h_{gb} && \forall g\in\cG,\ b\in\cB,\label{F1:interval}\\
+& \alpha_{gb}+\beta_{gk}\le1 && \forall g\in\cG,\ b,k\in\cB,\ b>k,\label{F1:order}\\
+& y_b\ge y_{b+1} && \forall b\in\cB\setminus\{n\},\label{F1:sym}\\
+& x_{ib},y_b,h_{gb},\alpha_{gb},\beta_{gb}\in\{0,1\} && \forall i\in\cI,\ g\in\cG,\ b\in\cB.\label{F1:dom}
+\end{alignat}
+\end{subequations}
+Constraints~\eqref{F1:assign}--\eqref{F1:conf} assign every item to one bin and impose capacity, bin use, and conflicts. Constraints~\eqref{F1:h1}--\eqref{F1:h2} define $h_{gb}$. Constraints~\eqref{F1:ab}--\eqref{F1:order} select one first and one last bin for each group, the first not after the last, and~\eqref{F1:interval} sets $h_{gb}=1$ exactly for the bins between them, so that every such bin contains an item of group $g$ by~\eqref{F1:h2}. Constraints~\eqref{F1:sym} left-justify the used bins and break symmetry; they do not cut off optimal values, since an empty bin between used bins can be removed by shifting the subsequent bins, which preserves contiguity. Formulation $\Fone$ has $O(n^2+mn)$ variables and $O(n|\cE|+mn^2)$ constraints; its conflict constraints are replicated over all bins, which is the main source of its computational difficulty on dense conflict graphs.
+\section{Proofs}\label{app:proofs}
+
+\subsection{Proof of Proposition~\ref{prop:c1p}}
+Fix an order $p_1,\ldots,p_q$ of $\bar\cP$ and let $M$ be the corresponding group--bin incidence matrix, whose $t$-th column is the incidence vector of $r(p_t)$. Group $g$ occupies an interval of positions if and only if the ones of row $g$ of $M$ are consecutive. Hence $\bar\cP$ is group-contiguous if and only if $M$ has the C1P. If $M$ has the C1P, deleting all but one of each set of identical columns preserves a C1-order and gives $A^{\cR(\bar\cP)}$. Conversely, if $\psi$ is a C1-order of $A^{\cR(\bar\cP)}$, replacing each mask by the block of the patterns of $\bar\cP$ with that mask yields an order of the columns of $M$ in which the ones of every row remain consecutive, since the columns of a block are identical. This also proves the second statement.\hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:exact}}
+Let $\bar\cP$ be a group-contiguous packing with $q$ bins. Set $\lambda_p=1$ for $p\in\bar\cP$ and $0$ otherwise, and $\zeta_r=1$ if $r\in\cR(\bar\cP)$ and $0$ otherwise. Constraints~\eqref{F2:cover} hold because the patterns are disjoint and cover $\cI$. For $r\in\cR(\bar\cP)$, the selected patterns of mask $r$ are disjoint and each contains an item of every $g\in r$, so their number is at most $M_r$, and~\eqref{F2:link1}--\eqref{F2:link2} hold; for $r\notin\cR(\bar\cP)$ both sides vanish. By Proposition~\ref{prop:c1p}, $A^{\cR(\bar\cP)}$ has the C1P, so $\cR(\bar\cP)$ contains no $C\in\Cmin$, and for every $C\in\Cmin$ some $r\in C$ has $\zeta_r=0$, which gives~\eqref{F2:c1p}. The objective value is $|\bar\cP|=q$.
+
+Conversely, let $(\lambda,\zeta)$ be feasible for $\Ftwo$ and $\bar\cP=\{p:\lambda_p=1\}$. By~\eqref{F2:cover}, $\bar\cP$ is a packing with $\sum_p\lambda_p$ bins, and by~\eqref{F2:link1}--\eqref{F2:link2}, $\zeta_r=1$ exactly for $r\in\cR(\bar\cP)$. If $A^{\cR(\bar\cP)}$ did not have the C1P, then $\cR(\bar\cP)\in\cC$ would contain some $C\in\Cmin$, since $\cR$ is finite, and $\sum_{r\in C}\zeta_r=|C|$ would violate~\eqref{F2:c1p}. Hence $A^{\cR(\bar\cP)}$ has the C1P and $\bar\cP$ is group-contiguous by Proposition~\ref{prop:c1p}.\hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:seqdel}}
+Let $r_1,\ldots,r_{|\bar\cR|}$ be the examination order and $C_k$ the collection before $r_k$ is examined, with $C_1=\bar\cR$, so that $A^{C_1}$ fails the C1P. A mask is deleted only if the matrix of the remaining masks fails the C1P, so $A^{C_k}$ fails the C1P for every $k$ and the returned $\bar C$ belongs to $\cC$. Let $r\in\bar C$ and let $C_k$ be the collection when $r=r_k$ was examined and retained: $A^{C_k\setminus\{r\}}$ has the C1P. Later iterations only delete masks, so $A^{\bar C\setminus\{r\}}$ is a column submatrix of $A^{C_k\setminus\{r\}}$ and has the C1P. Thus every proper subcollection of $\bar C$ obtained by deleting one mask is not forbidden and, since $\cC$ is closed under supersets, no proper subcollection of $\bar C$ is forbidden: $\bar C\in\Cmin$. Each mask is examined once with one oracle call, each of cost $O(\mathrm{size}(A^{\bar\cR}))$ with a linear-time oracle.\hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:bpcc}}
+
+(a) In a feasible solution of $\Ftwo$, the active masks are
+exactly $\cR(\bar\cP)$. If $\sum_{r\in C}\zeta_r=|C|$ for
+some $C\in\cC$, then $C\subseteq\cR(\bar\cP)$. Hence
+$A^{\cR(\bar\cP)}$ fails the C1P, contradicting
+Proposition~\ref{prop:c1p}. The same argument applies if
+$\sum_{p\in S}\lambda_p=|S|$, since this implies
+$\cR(S)\subseteq\cR(\bar\cP)$.
+
+(b) If the oracle rejects $A^{\bar\cR}$, then $\bar\cR\in\cC$.
+Algorithm~\ref{alg:sep} returns the cut~\eqref{eq:patcut}
+for a set $S$ of representatives of an inclusion-minimal
+forbidden collection $\bar C\subseteq\bar\cR$.
+By construction, $\bar\lambda_p=1$ for all $p\in S$,
+so the cut is violated.
+
+If the oracle accepts $A^{\bar\cR}$, then $\bar\cP$ is a
+group-contiguous packing by Proposition~\ref{prop:c1p}.
+It satisfies the branching decisions at $N$ because every
+pattern in $\cP_N$ is admissible and, for each
+$r\in\cR_N^+$, $\bar\zeta_r\ge1$ and~\eqref{F2:link2}
+imply that a pattern of mask $r$ is selected.
+Let $\tilde\zeta_r=1$ for $r\in\bar\cR$ and $0$ otherwise.
+Then $(\bar\lambda,\tilde\zeta)$ satisfies
+\eqref{F2:cover}--\eqref{F2:link2}, the cuts~\eqref{F2:c1p}
+for all $C\in\cC$, and the cuts~\eqref{eq:patcut} of $\cD_N$,
+which involve only $\lambda$. It also satisfies
+$\tilde\zeta_r=1$ for $r\in\cR_N^+$ and
+$\tilde\zeta_r=0$ for $r\in\cR_N^-$.
+Thus $(\bar\lambda,\tilde\zeta)$ is feasible for $\Ftwo(N)$
+with objective value $\sum_p\bar\lambda_p$.
+If exact pricing certifies that no admissible pattern has negative
+reduced cost, this value is the optimum of the full node relaxation
+with the active cuts. By (a), it is a lower bound on the optimum
+of $\Ftwo(N)$. Therefore $(\bar\lambda,\tilde\zeta)$ is optimal
+for $\Ftwo(N)$.
+
+(c) In every integer feasible solution of $\Ftwo(N)$,
+$\zeta_r\in\{0,1\}$ and $\delta_{ij},u_{ir}\in\{0,1\}$.
+The latter two quantities are binary because~\eqref{F2:cover}
+assigns each item to exactly one selected pattern and each
+pattern has one mask. Thus every integer feasible solution
+satisfies exactly one side of each branching disjunction.
+The children impose the two sides through $\cR_N^\pm$,
+$\cA_N^\pm$, and $\cI_N^\pm$, so their integer feasible sets
+partition that of $\Ftwo(N)$.
+
+(d) Each iteration of the node loop adds a pattern of $\cP(N)$
+to the pool, adds a cut that excludes the current integral
+$\bar\lambda$, or stops. The pool can grow at most $|\cP(N)|$
+times. Between two pool extensions, each pattern-level cut
+excludes a distinct integral solution over the same finite pool.
+Hence the node loop is finite. The Phase-I loop of
+Section~\ref{sec:infeas} is also finite because each continuation
+adds a missing pattern. It fathoms the node only when it proves
+that the node relaxation over $\cP(N)$ is infeasible.
+
+Whenever branching is required, $\bar\lambda$ is fractional, so a branching rule applies by the Ryan--Foster property. Each application fixes a previously unfixed
+quantity $\zeta_r$, $u_{ir}$, or $\delta_{ij}$, because a quantity
+fixed on the path to $N$ is integral in every RMP solution
+at $N$. Thus the depth is at most
+$|\cR|+n|\cR|+\binom{n}{2}$ and the tree is finite.
+In the main BPCC tree, a node is fathomed by proving infeasibility,
+by applying the valid bound $\lceil z_N\rceil\ge\UB$, or by
+solving $\Ftwo(N)$ as in (b). The primal heuristic, the target-$K$ check, and Root BC update
+the incumbent only with group-contiguous packings.
+A complete reduced-cost enumeration yields a pool containing
+every pattern of every improving packing
+(Appendix~\ref{app:root-pool}). A complete enumeration of all
+feasible patterns also has this property. With such a pool,
+a negative answer to the target-$K$ check at $K=\UB-1$
+proves the incumbent optimal by Proposition~\ref{prop:targetk}. For Root BC, let $\UB^{\mathrm{in}}$ be the incumbent value at
+the start of the call. The fixed-pool model with the cutoff
+$\sum_p\lambda_p\le\UB^{\mathrm{in}}-1$ includes every improving
+packing. Hence infeasibility of this model proves that the
+incumbent at the start of the call is optimal. If the model
+has an optimal feasible solution, that solution is globally
+optimal. A lower bound from this model is valid for the
+original problem when capped at $\UB^{\mathrm{in}}$, since
+every packing excluded by the cutoff uses at least
+$\UB^{\mathrm{in}}$ bins. If the root procedures leave optimality unproved, the main
+search continues. By (c) and the valid fathoming criteria,
+no improving solution remains when the tree search terminates.
+Proposition~\ref{prop:exact} completes the proof.\hfill$\square$
+
+
+\subsection{Completeness of the root pattern pool}\label{app:root-pool}
+
+Let $z_0$ be the value of the initial root relaxation and $\UB_0$
+the incumbent value at the start of enumeration. Let $y$ be the
+optimal dual solution used for enumeration, with variable upper
+bounds treated as constraints. Since exact pricing finds no pattern
+with negative reduced cost outside the root RMP, $y$ extends to an
+optimal dual solution of the root relaxation over $\cP$ with value
+$z_0$. Let $\mathrm{rc}_p$ denote the reduced cost of pattern $p$
+with respect to $y$.
+
+Every feasible solution $(\lambda,\zeta)$ of $\Ftwo$ is feasible
+for the root relaxation. For its objective value $z$, linear
+programming duality gives
+\[
+z-z_0 \ge \sum_{p\in\cP}\mathrm{rc}_p\lambda_p,
+\]
+because the remaining terms from the mask variables and constraint
+slacks are nonnegative. Since the pattern reduced costs are
+nonnegative, every selected pattern $p$ satisfies
+$\mathrm{rc}_p\le z-z_0$. A packing with fewer than $\UB_0$ bins
+has $z\le\UB_0-1$, so every pattern it uses satisfies
+\[
+\mathrm{rc}_p \le z-z_0 \le \UB_0-1-z_0.
+\]
+
+If enumeration is complete, every pattern satisfying this bound
+is either already in the root pool or added during enumeration.
+Since the current incumbent value satisfies $\UB\le\UB_0$,
+every packing that improves it uses fewer than $\UB_0$ bins.
+Therefore, all patterns of every improving packing belong to
+$\cP^{\mathrm{root}}$.
+\hfill$\square$
+
+
+\subsection{Proof of Proposition~\ref{prop:targetk}}
+
+Fix a target $K\le\UB-1$. If enumeration is complete, the
+completeness result in Appendix~\ref{app:root-pool} ensures that
+every pattern of any feasible packing with at most $K$ bins
+belongs to $\cP^{\mathrm{root}}$.
+
+Suppose $V_K(\omega_0)=1$. The successful transitions yield an
+ordered sequence of at most $K$ patterns. Each selected pattern
+is a subset of the items still unpacked, so the patterns are
+pairwise disjoint. The terminal state has $\cU=\emptyset$,
+so the patterns cover all items. Whenever a group present in
+one pattern is absent from the next, it is added to $\cX$.
+Since every subsequent pattern must satisfy
+$r(p)\cap\cX=\emptyset$, the group cannot reappear. Hence each
+group occupies a consecutive interval of bins, and the sequence
+is a group-contiguous packing.
+
+Conversely, consider a group-contiguous packing with $q\le K$
+bins and write its patterns in a group-contiguous order
+$p_1,\ldots,p_q$. All these patterns belong to
+$\cP^{\mathrm{root}}$. Consider the state after the first $t$
+patterns, with $0\le t<q$. The next pattern $p_{t+1}$ is a subset
+of $\cU$, and its mask contains no group in $\cX$, because the
+intervals of those groups have already ended. Moreover, a group
+in $\cL$ appears in $p_{t+1}$ if and only if it still has unpacked
+items. Indeed, if such a group has an item in a later bin, group
+contiguity requires it to appear in the very next bin. Thus
+$r(p_{t+1})\cap\cL=\cL^C$ and
+$p_{t+1}\in\cP^A(\omega)$.
+
+At this state, $t<q\le K$ and the remaining $q-t$ bins have
+enough capacity for the unpacked items, so
+$w(\cU)\le(q-t)W\le(K-t)W$. Neither pruning condition applies.
+The recursion can therefore follow the entire sequence to
+$\cU=\emptyset$, which gives $V_K(\omega_0)=1$.
+\hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:dom}}
+Let $T\subseteq\cO(L_2)$ be the set of items added by a
+completion of $L_2$ that yields an admissible pattern
+$p_2=\cV(L_2)\cup T\notin\cP_N$ with mask $r=r(p_2)$;
+$T$ is a union of closures. Set $p_1=\cV(L_1)\cup T$.
+Since $\cO(L_1)\supseteq\cO(L_2)\supseteq T$, the items
+of $T$ are available at $L_1$ and disjoint from $\cV(L_1)$.
+
+Capacity is respected because
+$w(p_1)=l(L_1)+w(T)\le l(L_2)+w(T)\le W$.
+No pair of $\cE\cup\cI_N^-$ lies within $T$, by the
+admissibility of $p_2$, or within $\cV(L_1)$, by the
+label invariant. Nor does such a pair lie between
+$\cV(L_1)$ and $T$, since every closure contained in $T$
+is contained in $\cO(L_1)$ and satisfies the invariant.
+Moreover,
+$r(p_1)=r(L_1)\cup r(T)=r(L_2)\cup r(T)=r$.
+
+For the assignment decisions,
+$\chi(p_1)=\chi(L_1)\cup\chi(T)
+\subseteq\chi(L_2)\cup\chi(T)
+=\chi(p_2)\subseteq\{r\}$.
+The items of $T$ satisfy $(i,r)\notin\cA_N^-$ because
+$p_2$ is admissible. Also, $r\notin\cN(L_1)$:
+indeed, $r\in\cK(L_2)\setminus\cN(L_2)$ and
+$\cN(L_1)\cap\cK(L_2)\subseteq\cN(L_2)$.
+Finally, $r\notin\cR_N^-$, and $p_1$ is nonempty
+because it has the same nonempty mask as $p_2$.
+Hence $p_1$ is admissible and can be obtained by
+selecting the closures of $T$ and skipping every
+other closure of $\cO(L_1)$.
+
+Furthermore, $p_1\notin\cP_N$. Otherwise,
+$T=p_1\setminus\cV(L_1)\in\mathcal T_N(L_1)
+\subseteq\mathcal T_N(L_2)$ would imply
+$p_2=\cV(L_2)\cup T\in\cP_N$, a contradiction.
+The value of $p_1$ is
+$\pi(\cV(L_1))+\pi(T)+\sigma(r)
+=\bar c(L_1)-\sigma(r(L_1))+\pi(T)+\sigma(r)
+\ge\bar c(L_2)-\sigma(r(L_2))+\pi(T)+\sigma(r)$,
+the value of $p_2$.\hfill$\square$
+
+\section{Pseudocode}\label{app:pseudo}\raggedbottom
+\comNB{Please cross-check every algorithm input/output against its mathematical description and implementation (especially Phase-I dual arguments, pricing modes, and root enumeration caps).}
+
+
+
+\comRB{Here I tried to add some description and comments. We need to carefully check the inputs and outputs of all the algorithms and their alignment to the description. \\
+Algorithms should also be briefly described, letting a reader understand their main steps.}
+
+\subsection{Separation of the C1P feasibility cuts}
+
+Algorithm~\ref{alg:mindel} is the sequential-deletion procedure of Proposition~\ref{prop:seqdel}. Its input is a mask set $\bar\cR$ whose matrix fails the C1P, and its output a collection $\bar C\in\Cmin$ with $\bar C\subseteq\bar\cR$. \DIFdel{Line~3 tests, for each mask in turn, whether the remaining masks still form a forbidden collection, and line~4 deletes the mask if so.}\DIFadd{The algorithm scans each mask once and deletes it whenever the remaining collection still violates the C1P; the final collection is inclusion-minimal.}
+
+\begin{algorithm}[htbp]
+\caption{\textsc{MinimalForbidden}$(\bar\cR)$}
+\label{alg:mindel}
+\small
+\begin{algorithmic}[1]
+\Require A mask set $\bar\cR$ with $A^{\bar\cR}$ not C1P
+\Ensure An inclusion-minimal forbidden collection $\bar C\subseteq\bar\cR$
+\State $\bar C\gets\bar\cR$
+\For{\textbf{each} $r\in\bar\cR$, in a fixed order}
+  \If{$\textsc{CheckC1P}(A^{\bar C\setminus\{r\}})=\false$}
+    \State $\bar C\gets\bar C\setminus\{r\}$
+  \EndIf
+\EndFor
+\Return $\bar C$
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:sep} implements the separation procedure of Section~\ref{sec:sep}. Its input is an RMP solution $(\bar\lambda,\bar\zeta)$ with $\bar\lambda$ integral, the pool $\cP_N$, and the active cut families; its output consists of the new forbidden collections $\cC^{\mathrm{new}}$ and the new pattern-level cuts $\cD^{\mathrm{new}}$, both empty if the selected patterns form a group-contiguous packing. Lines~1--4 build the distinct masks of the selected patterns and query the oracle. Line~5 is the bounded search for additional forbidden collections, which returns at most a prescribed number of collections not in $\cC_N$, ranked by violation at $\bar\zeta$; it may return none. Lines~6--10 choose the collection used for the pattern-level cut, falling back on Algorithm~\ref{alg:mindel} applied to $\bar\cR$ when the search returns nothing. Lines~11--12 select one selected pattern per mask of the chosen collection and form the pattern-level cut, which is violated by $\bar\lambda$ by construction.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{SeparateC1PCuts}$(\bar\lambda,\bar\zeta,\cP_N,\cC_N,\cD_N)$}
+\label{alg:sep}
+\small
+\begin{algorithmic}[1]
+\Require RMP solution $(\bar\lambda,\bar\zeta)$ with $\bar\lambda$ integral; pool $\cP_N$; active collections $\cC_N$; active pattern-level cuts $\cD_N$
+\Ensure New forbidden collections $\cC^{\mathrm{new}}$ and new pattern-level cuts $\cD^{\mathrm{new}}$
+\State $\bar\cP\gets\{p\in\cP_N:\bar\lambda_p=1\}$;\quad $\bar\cR\gets\cR(\bar\cP)$
+\If{$\textsc{CheckC1P}(A^{\bar\cR})=\true$} \Return $(\emptyset,\emptyset)$ \EndIf
+\State $\cC^{\mathrm{new}}\gets\textsc{BoundedSearch}(\bar\cR,\bar\zeta,\cC_N)$ \Comment{forbidden subcollections of $\bar\cR$ not in $\cC_N$}
+\If{$\cC^{\mathrm{new}}\neq\emptyset$}
+  \State $\bar C\gets$ a collection of minimum cardinality in $\cC^{\mathrm{new}}$
+\Else
+  \State $\bar C\gets\textsc{MinimalForbidden}(\bar\cR)$
+\EndIf
+\State select one $p_r\in\bar\cP\cap\cP(r)$ for every $r\in\bar C$;\quad $S\gets\{p_r:r\in\bar C\}$
+\State $\cD^{\mathrm{new}}\gets\{S\}\setminus\cD_N$
+\Return $(\cC^{\mathrm{new}},\cD^{\mathrm{new}})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Node loop}
+
+Algorithm~\ref{alg:node} solves the relaxation of node $N$ as described in Section~\ref{sec:overview}. \DIFdel{Its input is the node data inherited from the parent, and its output is \textsc{Infeasible}, an optimal integer solution of $\Ftwo(N)$, or a fractional optimal solution of the relaxation together with the best group-contiguous packing met during the loop.}\DIFadd{Given the inherited node data, it either certifies infeasibility, returns an optimal integer solution, or returns a fractional node-relaxation solution together with the best group-contiguous packing encountered.} Line~3 solves the RMP; lines~4--10 handle an infeasible RMP by Algorithm~\ref{alg:phase1}. Lines~11--18 apply Algorithm~\ref{alg:sep} to an integral $\bar\lambda$, add the cuts, and record a group-contiguous packing. Lines~19--21 price; the loop restarts whenever a column or a cut has been added (lines~9, 14, 20). Line~23 returns an integral solution as the node optimum (Proposition~\ref{prop:bpcc}(b)), and line~25 returns a fractional solution for branching.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{SolveNode}$(N,\cP_N,\cC_N,\cD_N)$}
+\label{alg:node}
+\small
+\begin{algorithmic}[1]
+\Require Node $N$; pool $\cP_N$; active collections $\cC_N$; active pattern-level cuts $\cD_N$
+\Ensure \textsc{Infeasible}, or an optimal solution of $\Ftwo(N)$, or a fractional solution of the node relaxation and the best packing found
+\State $\hat z\gets+\infty$;\quad $\hat\cP\gets\emptyset$
+\While{\true}
+  \State $(\mathit{stat},\bar\lambda,\bar\zeta,\pi,\tau,\eta)\gets\textsc{SolveRMP}(N,\cP_N,\cC_N,\cD_N)$
+  \If{$\mathit{stat}=\textsc{Infeasible}$}
+    \State $(\mathit{action},\cP_N)\gets\textsc{PhaseI}(N,\cP_N,\cC_N,\cD_N)$
+    \If{$\mathit{action}=\textsc{Fathom}$} \Return \textsc{Infeasible} \EndIf
+    \State \textbf{continue}
+  \EndIf
+  \If{$\bar\lambda$ is integral}
+    \State $(\cC^{\mathrm{new}},\cD^{\mathrm{new}})\gets\textsc{SeparateC1PCuts}(\bar\lambda,\bar\zeta,\cP_N,\cC_N,\cD_N)$
+    \If{$\cC^{\mathrm{new}}\cup\cD^{\mathrm{new}}\neq\emptyset$}
+      \State $\cC_N\gets\cC_N\cup\cC^{\mathrm{new}}$;\quad $\cD_N\gets\cD_N\cup\cD^{\mathrm{new}}$;\quad \textbf{continue}
+    \EndIf
+    \If{$\sum_p\bar\lambda_p<\hat z$} $\hat z\gets\sum_p\bar\lambda_p$;\quad $\hat\cP\gets\{p:\bar\lambda_p=1\}$ \EndIf
+  \EndIf
+  \State $p\gets\textsc{Pricing}(N,\cP_N,\pi,\tau,\eta,1)$ \Comment{admissible pattern of negative reduced cost, or $\emptyset$}
+  \If{$p\neq\emptyset$} $\cP_N\gets\cP_N\cup\{p\}$;\quad \textbf{continue} \EndIf
+  \If{$\bar\lambda$ is integral} \Return optimal solution $(\bar\lambda,\tilde\zeta)$ of $\Ftwo(N)$ \EndIf
+  \Return fractional solution $(\bar\lambda,\bar\zeta)$ and $(\hat z,\hat\cP)$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Infeasibility handling}
+
+Algorithm~\ref{alg:phase1} is called when the RMP is infeasible. Its input is the node data and its output is \textsc{Fathom}, when $\Ftwo(N)$ is proved infeasible, or \textsc{Proceed} with an enlarged pool over which the RMP is feasible. Lines~1--3 apply the four sufficient conditions of Section~\ref{sec:infeas}. Lines~4--14 alternate between the Phase-I master and Phase-I pricing: a zero Phase-I value certifies feasibility (lines~6--7), and the absence of an improving column while the value is positive certifies infeasibility (lines~10--11).
+
+\begin{algorithm}[htbp]
+\caption{\textsc{PhaseI}$(N,\cP_N,\cC_N,\cD_N)$}
+\label{alg:phase1}
+\small
+\begin{algorithmic}[1]
+\Require Node $N$; pool $\cP_N$; active collections $\cC_N$; active pattern-level cuts $\cD_N$
+\Ensure $(\textsc{Fathom},\cP_N)$ or $(\textsc{Proceed},\cP_N)$ with an enlarged pool
+\If{a sufficient infeasibility condition of Section~\ref{sec:infeas} holds at $N$} \Return $(\textsc{Fathom},\cP_N)$ \EndIf
+\While{\true}
+  \State $(z^{(1)},\pi^{(1)},\tau^{(1)},\eta^{(1)})\gets\textsc{SolvePhaseIMaster}(N,\cP_N,\cC_N,\cD_N)$
+  \If{$z^{(1)}=0$} \Return $(\textsc{Proceed},\cP_N)$ \EndIf
+  \State $p\gets\textsc{Pricing}
+  (N,\cP_N,\pi^{(1)},\tau^{(1)},\eta^{(1)},0)$
+  \If{$p=\emptyset$} \Return $(\textsc{Fathom},\cP_N)$ \EndIf
+  \State $\cP_N\gets\cP_N\cup\{p\}$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Label-setting pricing algorithm}
+
+Algorithm~\ref{alg:label} implements the pricing procedure of
+Section~\ref{sec:labeling}. Its inputs are the node $N$, the current
+pattern pool $\cP_N$, the dual values, the mode, and a pattern-value
+threshold $t$. \textsc{Pricing} calls \textsc{LabelSetting} in exact
+mode and returns the best admissible pattern outside $\cP_N$ if its
+value exceeds $t$, or $\emptyset$ if exact pricing certifies that no
+such pattern exists. In multi-column mode, \textsc{LabelSetting} returns patterns with
+values in $[z^{\mathrm{best}}-\varepsilon,z^{\mathrm{best}}]$ that
+exceed $t$. In enumeration mode, it returns patterns with values
+at least $t$. The output limit applies only to multi-column pricing
+and enumeration.  Line~2 initializes the label set with $L^0$. Line~4 extracts the
+next label by increasing $j(L)$ in exact mode and by decreasing
+upper bound otherwise. Lines~5--6 record a complete label if it
+defines an admissible pattern outside $\cP_N$. Lines~8--9 generate
+the extensions $L^{\mathrm{take}}$ and $L^{\mathrm{skip}}$ and
+apply the fathoming rules of Section~\ref{sec:labeling}. In exact
+mode, they also discard labels dominated by a stored label with
+the same $j$ according to Proposition~\ref{prop:dom}. Line~12
+applies the output rule for the selected mode.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{LabelSetting}$(N,\cP_N,\pi,\tau,\eta,\mathit{mode},t)$}
+\label{alg:label}
+\small
+\begin{algorithmic}[1]
+\Require Node $N$, current pool $\cP_N$, dual values $(\pi,\tau,\eta)$,
+mode $\mathit{mode}\in\{\text{exact},\text{multi},\text{enum}\}$,
+and pattern-value threshold $t$
+\Ensure A set $\Pi$ of admissible patterns with their values $\bar c$, according to the mode
+\State $\Pi\gets\emptyset$;\quad $z^{\mathrm{best}}\gets-\infty$
+\State $\Lambda\gets\{L^0\}$ \Comment{active labels, $L^0=(\emptyset,0,\cO^0)$}
+\While{$\Lambda\neq\emptyset$ and the output limit of the mode is not reached}
+  \State extract $L$ from $\Lambda$ (smallest $j(L)$ in exact mode, largest $\mathit{ub}(L)$ otherwise)
+  \If{$\cO(L)=\emptyset$}
+    \State \textbf{if} $\cV(L)\neq\emptyset$, $r(L)\in\cH(L)$, and $\cV(L)\notin\cP_N$ \textbf{then} $\Pi\gets\Pi\cup\{\cV(L)\}$;\ $z^{\mathrm{best}}\gets\max\{z^{\mathrm{best}},\bar c(L)\}$
+  \Else
+    \State create $L^{\mathrm{take}}$ and $L^{\mathrm{skip}}$ from $L$ with $i=\min\cO(L)$
+    \State for each new label $L'$: discard it if $\cH(L')=\emptyset$ or if $\mathit{ub}(L')$ fails the test of the mode; in exact mode discard it if dominated (Proposition~\ref{prop:dom}); otherwise $\Lambda\gets\Lambda\cup\{L'\}$
+  \EndIf
+\EndWhile
+\Return the patterns of $\Pi$ selected by the output rule of the mode
+\end{algorithmic}
+\end{algorithm}
+
+\end{APPENDICES}
+
+\end{document}
