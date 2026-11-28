@@ -1,0 +1,533 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+
+% Notation used in the paper
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\UB}{\mathit{UB}}
+\newcommand{\LB}{\mathit{LB}}
+\newcommand{\ok}{\textcolor{OliveGreen}{\checkmark}}
+
+% Comment headers
+\newcommand{\tagbox}[2]{\colorbox{#1}{\textcolor{white}{\sffamily\footnotesize\bfseries #2}}}
+\newcommand{\Error}{\tagbox{BrickRed}{ERROR}}
+\newcommand{\Incons}{\tagbox{Plum}{INCONSISTENCY}}
+\newcommand{\Method}{\tagbox{RoyalBlue}{METHODOLOGY}}
+\newcommand{\Minor}{\tagbox{Gray}{MINOR}}
+\newcounter{cmt}
+\newcommand{\cmt}[2]{\refstepcounter{cmt}\par\medskip
+  \noindent\textbf{C\thecmt.}\ #1\ \textbf{#2}\par\nopagebreak\smallskip}
+\newcommand{\where}[1]{\noindent{\small\textit{Where:} #1}\par\nopagebreak}
+\newcommand{\fix}{\noindent\textit{Suggestion.}\ }
+
+\title{Comments on Section~5 (``Computational Study'')\\ of \texttt{JeffRevised.tex}}
+\author{}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\noindent\textbf{Scope.} This note reviews Section~5 of \texttt{JeffRevised.tex}
+(lines 938--1448): Subsections 5.1--5.4, Tables~2--3 (\texttt{tab:density},
+\texttt{tab:groups}) and Figures~3--4 (\texttt{fig:root-strategy-profile} $=$
+\texttt{gcbpc\_component\_profiles.pdf}; \texttt{fig:solution-insights} $=$
+\texttt{GCBPC\_insights\_hybrid.pdf}). Section~5 was also checked against the
+Abstract, the Contributions, Sections~3--4, the Conclusions and the appendices.
+``l.~$x$'' refers to line $x$ of \texttt{JeffRevised.tex} at commit \texttt{eb7b0bc}.
+Values quoted from Figures~3 and~4 were extracted from the vector data of the
+two PDF files and rounded.
+
+\section*{Summary}
+
+\textbf{Arithmetic: no errors found.} Every total, mean and percentage in
+Tables~2--3 and in the text of Section~5.2 can be reproduced from the class rows.
+The headline figures repeated in the Abstract, the Contributions and the
+Conclusions (631 vs.\ 337 instances; 338.8 vs.\ 1{,}033.2\,s; 67.2\%) are
+consistent with them. The root-strategy and ablation figures of Section~5.3
+match the end points of the curves in Figure~3 and the per-density values of
+the previous version (now commented out). The numbers quoted from Figure~4 in
+Section~5.4 match the figure. See Section~1 for the full list of checks.
+
+\textbf{Main problems, in order of importance.}
+\begin{enumerate}
+\item Figure~4 is never cited in the text. The group-count paragraph of
+  Section~5.4 switches units relative to the figure and overstates what
+  panel~(b) shows (C1--C3).
+\item Several quantities used in Sections~5.2--5.3 are undefined, or are defined
+  differently from Sections~3--4 and Appendix~A: the final lower bound $\LB$
+  (C4), the ``extra mask-level cuts'' switch, which by Algorithm~2 may turn
+  mask-level cuts off altogether (C5), and the starting incumbent and the name
+  of the root heuristic (C6).
+\item Section~5.3 does not discuss what Figure~3(b) shows. On a majority of the
+  instances, enabling the root heuristics makes the run \emph{slower}, often by
+  more than an order of magnitude. The section also draws no conclusion from the
+  null result on extra cuts, although they stay in the default configuration
+  (C10--C12).
+\item The CPLEX benchmark is open to the objection that it is handicapped. A
+  trivial feasible packing always exists, yet CPLEX gets no MIP start, and the
+  mean gaps are averaged over different sets of instances (C15).
+\item Section~5.1 justifies the instance parameters by PCB production data,
+  but the Introduction motivates the problem by VLSI placement and batch
+  scheduling only (C7).
+\end{enumerate}
+
+%=====================================================================
+\section{Verified statements}
+%=====================================================================
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.4cm}c@{}}
+\toprule
+Statement (location) & Recomputation & \\
+\midrule
+Table~2, row ``All'': 669/337 and 720/631 (l.~1067) & Sums of the 12 class rows & \ok\\
+Mean times 1{,}033.2\,s and 338.8\,s (l.~1067, 1086; Abstract; Contrib.; Concl.)
+  & Unweighted means of 12 equal classes: 1033.20 and 338.83 & \ok\\
+Reduction of 67.2\% (l.~1087, 195, 1457) & $1-338.8/1033.2=67.21\%$ & \ok\\
+BPCC mean gap 1.37\% & 1.371\% & \ok\\
+CPLEX mean gap 9.38\% (over instances with an incumbent)
+  & 9.374\% from Table~2, 9.379\% from Table~3 (each $\pm0.005$ from rounding) & \ok\\
+$n=30$: 240 vs.\ 207 solved (l.~1089--1090) & $47+56+48+56=207$ & \ok\\
+$n\in\{50,80\}$, $\rho\in\{0.6,0.8\}$: 182 vs.\ 0 (l.~1090--1091) & $49+34+59+40=182$ & \ok\\
+UB comparison 250/409/10 (l.~1096--1097) & sums to 669 & \ok\\
+Table~3 totals and means; all claims in l.~1121--1128 & identical to Table~2 aggregates & \ok\\
+Root strategies 631/582/580/491 (l.~1343--1345)
+  & End points of Fig.~3(a): 87.6, 80.8, 80.6, 68.2\% of 720 & \ok\\
+Mean times 439.3/450.0/662.0\,s (l.~1346--1347)
+  & Per-density values of the old table (l.~1306--1336): $(231.5{+}461.5{+}569.3{+}494.9)/4$, etc.; K-check only: $164{+}160{+}131{+}125=580$ & \ok\\
+Heuristic ablation 160/138, 131/107 (l.~1371--1372) & End points of Fig.~3(b): 88.9, 76.7, 72.8, 59.4\% of 180 & \ok\\
+291 of 360; 455.4\,s (l.~1378--1379) & $160+131$; $(300.2+610.7)/2=455.45$ & \ok\\
+Minima 9.1, 3.6, 22.1 p.p.\ (l.~1424--1427) & Fig.~4(a) annotations & \ok\\
+Claims on $n=30$ vs.\ $n=80$; 158\% and 70\% (l.~1438--1442) & Fig.~4(c) & \ok\\
+$72\times10=720$; class sizes 60/120 (l.~1008--1012) & $3\cdot3\cdot2\cdot4=72$ & \ok\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+From Table~2, the default BPCC solves 169/160/143/159 instances at
+$\rho=0.2/0.4/0.6/0.8$, with mean times 165.1/299.0/503.1/388.2\,s. At
+$\rho=0.4$ this equals the K-check-only result (160 instances, 300.2\,s), so
+Root BC adds nothing at that density. This may be worth a sentence.
+
+%=====================================================================
+\section{Errors and inconsistencies}
+%=====================================================================
+
+\cmt{\Error}{Figure~4 is never referenced.}
+\where{Section~5.4, l.~1391--1447; figure at l.~1404--1418.}
+No \verb|\ref{fig:solution-insights}| appears anywhere in the paper, and the
+three paragraphs of Section~5.4 never say which panel they discuss.
+
+\fix Add ``(Figure~\verb|\ref{fig:solution-insights}|(a))'' to the paragraph starting
+``Dense conflicts weaken\dots'' (l.~1420), ``(b)'' to ``Group-count
+differences\dots'' (l.~1429), and ``(c)'' to ``For all six fixed
+$(m,\theta)$\dots'' (l.~1438). Also introduce the figure in the first paragraph
+of Section~5.4.
+
+\cmt{\Incons}{Section~5.4 announces percentages but reports group-count effects in bins.}
+\where{l.~1401--1402 vs.\ l.~1430--1436; Figure~4(b).}
+The first paragraph states that the comparisons ``express changes as
+percentages of the corresponding baseline class mean''. Figure~4(b) is indeed
+in percent. The paragraph on group count, however, reports absolute differences
+(``between zero and 0.3 bins'', ``between 0.7 and 1.0 bins'',
+``$[0.1,3.3]$ bins'', ``$[0.1,7.0]$ bins''), with a single percentage
+(``1.17\%''). A reader cannot check the text against the figure.
+
+\fix Report the same quantity as the panel (percent), or give both units,
+e.g., ``0.7--1.0 bins (about 5--8\%)''.
+
+\cmt{\Incons}{The claim on group count is stronger than Figure~4(b) supports, and ``lies between'' is used with two meanings.}
+\where{l.~1429--1436.}
+\begin{itemize}
+\item ``Group-count differences are more pronounced under dense conflicts for
+  $n=30$ and $50$'' compares only $\rho=0.2$ with $\rho=0.8$. Panel~(b) shows a
+  non-monotone pattern. For $(n,\theta)=(30,6)$ (orange circles), the relative
+  increase from $m=3$ to $m=8$ is about 15\% at $\rho=0.4$, 13\% at $\rho=0.6$
+  and only 8\% at $\rho=0.8$. For $(30,3)$ it is about 1\% at $\rho=0.2$ and
+  0\% at $\rho=0.4$.
+\item In ``the increase lies between 0.7 and 1.0 bins for $n=30$ \dots\ across
+  the two capacity ratios'', the two numbers are the values for $\theta=3$ and
+  $\theta=6$; the $n=30$ markers at $\rho=0.8$ carry no interval. For $n=80$,
+  ``lies in $[0.1,3.3]$'' is an interval due to unresolved optimality. The two
+  usages appear in consecutive sentences.
+\end{itemize}
+
+\fix Rephrase, e.g.: ``Relative to $\rho=0.2$, the effect of the number of
+groups is larger at $\rho=0.8$ for $n=30$ and $50$, although it is not monotone
+in $\rho$ (for $(n,\theta)=(30,6)$ the largest relative increase, about 15\%,
+occurs at $\rho=0.4$).'' Report the $\theta=3$ and $\theta=6$ values separately,
+and reserve interval notation for bound uncertainty.
+
+\cmt{\Incons}{$\LB$ is defined differently in Appendix~A and Section~5.2, and its update rule is never given.}
+\where{l.~1030 and l.~1033 (Section~5.2); l.~1601--1602 (notation table, Appendix~A); l.~741--743 and 762 (Section~4.1); l.~1743--1746 (proof of Prop.~4, Correctness of BPCC).}
+Appendix~A defines $\LB$ as the ``value of the root linear relaxation''.
+Section~5.2 uses $\LB$ as the \emph{final} lower bound, which defines both
+``solved'' ($\UB\le\lceil\LB\rceil$) and the gap. The paper never says how the
+final BPCC bound is obtained. Possible sources are the re-optimized root bound
+(l.~762), the Root BC bound capped at $\UB^{\mathrm{in}}$ (l.~1743--1746), the
+minimum over the open nodes of the main tree, and the certificates of K-check
+or Root BC. In the last case, presumably $\LB$ is set to $\UB$; otherwise a
+certified instance could show a positive gap.
+
+\fix Define the final $\LB$ precisely in Section~5.2 (or Section~4.1) and
+update the entry in Appendix~A, e.g., ``$\LB$: best global lower bound
+(initially $z_0$)''.
+
+\cmt{\Incons}{``Extra mask-level cuts'' is undefined, and by Algorithm~2 turning it off may remove all mask-level cuts.}
+\where{l.~1356, 1370, 1377--1381 (Section~5.3); l.~645 (Section~3.2); l.~466--469 and 491 (Contributions); Algorithm~2, l.~1907--1915.}
+\begin{itemize}
+\item The term ``extra mask-level cuts'' appears only in Section~5.3. Section~3.2
+  speaks of a ``bounded search'' for ``additional'' collections, and the
+  Contributions speak of ``additional mask-level cuts''. Please use one term
+  and refer explicitly to the bounded search of Section~3.2.
+\item It is unclear what remains when the option is off. Contribution~2
+  (l.~466--469) says that sequential deletion ``yields a mask-level feasibility
+  cut''. In Algorithm~2, however, the collection $\bar C$ returned by
+  \textsc{MinimalForbidden} (line~9) is used \emph{only} for the pattern-level
+  cut and is never added to $\cC^{\mathrm{new}}$. If the bounded search is
+  disabled, Algorithm~2 therefore generates \emph{no} mask-level cut, and the
+  ablation compares ``mask-level cuts on/off'' rather than ``extra cuts
+  on/off''.
+\end{itemize}
+
+\fix State exactly what the ``off'' setting does. If the collection obtained by
+sequential deletion is always added as a mask-level cut, add
+$\cC^{\mathrm{new}}\gets\cC^{\mathrm{new}}\cup(\{\bar C\}\setminus\cC_N)$ in
+the \textbf{else} branch of Algorithm~2.
+
+\cmt{\Incons}{The root heuristic has four names, and its starting incumbent is never defined.}
+\where{l.~756--758 and 936 (Section~4); l.~1353--1356, 1367--1381 and 1387--1389 (Section~5.3).}
+\begin{itemize}
+\item The same component is called ``C1P-aware primal heuristic''
+  (Section~4.6), ``primal heuristic'' with an ``initial stage'' (l.~757--758),
+  ``root primal heuristics'' (plural; Figure~3 and l.~1370, 1377), and ``Root
+  large-neighborhood search'' (l.~1387). Section~4.6 describes several stages:
+  an LP-guided search when $n/m<4$, interval reconstruction, pattern exchange
+  and mask-level RINS. Only the first two are LNS in the usual sense.
+\item Section~5.3 reports that the heuristic ``improves the incumbent on 627 of
+  the 684 instances'' with a mean reduction of 3.16 bins. However, no section
+  states how the incumbent \emph{before} the heuristic is obtained. $\UB_0$
+  (l.~745) is just ``the incumbent value at the start of enumeration''. Since
+  the enumeration threshold $\UB_0-1-z_0$ depends on it, this matters for the
+  algorithm too, not only for the statistic. It is also not said why the
+  heuristic does not run on $720-684=36$ instances (presumably the root bound
+  already closes the gap), which stages the 3.16-bin reduction covers, or
+  whether the ``off'' setting of the ablation also disables the integer master
+  over the root pool (l.~757).
+\end{itemize}
+
+\fix Use one name throughout, define the initial incumbent in Section~4.1, and
+in Section~5.3 state the denominator, the stages included, the relative
+reduction (\%) and the time spent.
+
+\cmt{\Incons}{The instances are motivated by PCB data that the Introduction never mentions.}
+\where{l.~1013--1015 vs.\ l.~235--250; see also RB's comments at l.~252 and l.~1021.}
+Section~5.1 says the levels of $n$, $m$ and $\theta$ ``were informed by
+production data from a printed circuit board (PCB) manufacturer''. The
+Introduction motivates the GCBPC only by VLSI row placement and by batch
+scheduling, and never mentions PCBs. The levels and the uniform sampling of
+$\rho$ are not linked to any data source, and $\rho=0.8$ means that 80\% of all
+item pairs conflict.
+
+\fix Either describe the PCB setting in the Introduction (what bins, items,
+groups and conflicts represent) or drop the sentence. Say which statistics were
+taken from the data, and justify the $\rho$ levels and the uniform conflict
+model separately.
+
+\cmt{\Incons}{The class-size sentence mentions classes that are no longer used.}
+\where{l.~1009--1012.}
+``Classes defined by fixed values of $(\rho,m)$ \dots\ or $(n,\theta)$'' refers
+to the aggregations of the removed tables \texttt{tab:cuts} and
+\texttt{tab:enum} (commented out at l.~1163--1217). The current Section~5 only
+uses $(\rho,n)$ (Table~2) and $(m,\theta)$ (Table~3).
+
+\fix ``Table~2 aggregates over the twelve $(\rho,n)$ classes of 60 instances
+each, and Table~3 over the six $(m,\theta)$ classes of 120 instances each.''
+
+\cmt{\Incons}{$\tau$ means two different things.}
+\where{l.~622, 675, 678 and 854 (duals $\tau\in\mathbb{R}^{\cR}_{\le 0}$, $\sigma(r)=\tau_r+\eta_r$); Figure~3 caption (l.~1359) and the $x$-axis label of \texttt{gcbpc\_component\_profiles.pdf}.}
+In Figure~3, $\tau$ is the performance-ratio threshold; elsewhere it is the
+dual vector of the linking constraints (\texttt{F2:link1}).
+
+\fix Use another symbol for the profile ratio (e.g., $\kappa$), and regenerate
+the figure.
+
+%=====================================================================
+\section{Methodology and missing evidence}
+%=====================================================================
+
+\cmt{\Method}{Figure~3(b) shows a large time overhead from the heuristics that the text does not mention.}
+\where{l.~1366--1375; Figure~3(b).}
+From the vector data of Figure~3(b): at ratio~1, the ``off'' curves start at
+67.2\% ($\rho=0.4$) and 53.9\% ($\rho=0.6$), and the ``on'' curves at 22.2\%
+and 18.9\%. The ``on'' curves reach the final level of the ``off'' curves only
+at ratios of about 210 ($\rho=0.4$) and 450 ($\rho=0.6$). So the heuristics make
+BPCC the faster setting on only about one fifth of the instances. On 49\%
+($\rho=0.4$) and 43\% ($\rho=0.6$) of them, the ``on'' setting is more than 16
+times slower than the ``off'' setting. The gain in solved instances and in mean
+time comes from the hard instances. The text reports only counts and means, and
+leaves this trade-off implicit. (The previous version, l.~1219--1248, reported
+a mean heuristic time of about 120\,s.)
+
+A milder version of the same pattern appears in Figure~3(a): the default
+strategy is the fastest of the four on only 15.4\% of the instances (Root BC
+only: 30.6\%; K-check only: 27.8\%; both off: 18.9\%; ties count for each). Its
+advantage is robustness, not speed on typical instances, and the text could
+say so.
+
+\fix State the trade-off and report the time spent in the heuristic. Consider
+or discuss a time budget or an adaptive trigger, e.g., based on the root gap.
+Also state the time floor used to compute the ratios: for instances solved in
+fractions of a second, a ratio of 100 can mean a difference of a few seconds
+(e.g., use $\max\{t,1\,\mathrm{s}\}$).
+
+\cmt{\Method}{The extra cuts show no measurable effect, yet they stay in the default configuration.}
+\where{l.~1377--1381.}
+Both settings solve 291 of 360 instances. The mean times are 455.4\,s vs.\
+454.5\,s, and the root LP bounds are identical. No conclusion is drawn, and the
+cuts remain enabled by default. Identical root bounds are largely expected
+here, because separation is invoked only when $\bar\lambda$ is integral
+(l.~627), so these cuts are rarely binding at the fractional root optimum. The
+choice $\rho\in\{0.4,0.6\}$ may also miss the instances where the cuts matter.
+In the previous version (Table \texttt{tab:cuts}, l.~1188--1217), mask-level cut
+activity was concentrated at $m=8$ and $\rho\in\{0.6,0.8\}$, with means of
+about 298 and 348 cuts per instance, against fewer than 10 for $m\le5$ and
+$\rho\le0.4$.
+
+\fix Either drop the bounded search from the default, or show where it helps
+(e.g., $m=8$, $\rho=0.8$). Report informative statistics: numbers of cuts,
+oracle calls and nodes. Also clarify whether ``291'' means the same instances or
+just the same count.
+
+\cmt{\Method}{The ablations use a non-default configuration and only two densities.}
+\where{l.~1367--1369; Figure~3(b) caption (l.~1355--1357).}
+The ablations fix K-check as the sole root check and use only
+$\rho\in\{0.4,0.6\}$ (360 instances). The rationale for these densities is not
+given, and the conclusions may not carry over to the default BPCC used in
+Tables~2--3. The ``on'' setting of Figure~3(b) coincides with the ``K-check
+only'' strategy of Figure~3(a): 160 and 131 instances, 300.2 and 610.7\,s, as
+in the old per-density table. Saying so explicitly would connect the two
+panels.
+
+\fix Justify the choice of densities, or run the ablations on all 720
+instances. Ideally, also report the ablation in the default configuration, even
+if only in the Online Supplement.
+
+\cmt{\Method}{Several components that Sections~3--4 present as contributions are not evaluated.}
+\where{l.~464--481 (Contribution~2); l.~636 and 662 (Section~3); RB's comments at l.~650 and l.~668; NB's commented request at l.~1289.}
+Section~5 evaluates only the root checks, the heuristic and the extra cuts.
+Several other claims have no supporting evidence:
+\begin{itemize}
+\item Item--mask branching ``is intended to reduce degeneracy'' (l.~662).
+\item The pattern-level cuts versus checking only integral-$\zeta$ solutions
+  (l.~636).
+\item The bound on the number of oracle calls (Contribution~2).
+\item The dominance rule and multi-column pricing.
+\end{itemize}
+The current version also contains no statistics on numbers of cuts, oracle
+calls, Phase-I calls or nodes. The previous version had them (\texttt{tab:cuts}
+and the ``Mean nodes'' column of \texttt{tab:root-strategies}).
+
+\fix Add a compact table of algorithmic statistics (main text or Online
+Supplement), and at least one experiment on item--mask branching, as suggested
+in the comments.
+
+\cmt{\Method}{The root-node statistics omit what is needed to support the exactness claims.}
+\where{l.~949--950 and 1383--1389; l.~778--783 (Section~4.1); Prop.~5 (Target-$K$ check).}
+\begin{itemize}
+\item \emph{Is the enumeration complete?} Reduced-cost enumeration is capped at
+  10{,}000 new patterns. The previous version reported a mean of 7{,}709 added
+  columns at $(n,\theta)=(80,6)$ (l.~1177), so the cap is likely binding on a
+  non-negligible number of instances. K-check and Root BC are exact only with a
+  complete pool (Prop.~5; l.~778--781). Please report: the number of instances
+  where enumeration is complete; how often the fallback full enumeration is
+  attempted and completed, with its limits; and how many of the 249 K-check and
+  168 Root BC certificates rely on each.
+\item \emph{How are the instances closed?} Of the 631 solved instances, 249 are
+  closed by K-check and 168 by Root BC. How are the remaining 214 closed: by the
+  root bound with a heuristic incumbent, or by the branch-and-price tree? A
+  small breakdown table would make Section~5.3 much clearer.
+\item \emph{Denominators and timing.} Is ``an average of 4{,}383 distinct
+  columns per instance'' taken over all 720 instances or only over those where
+  enumeration runs? The same applies to 0.076\,s. Also report the number of
+  K-check and Root BC calls, the time per call, and how many calls hit the
+  60\,s limit (cf.\ NB's earlier remark, l.~1134).
+\end{itemize}
+
+\cmt{\Method}{The CPLEX benchmark can be criticized as handicapped, and the gap comparison averages over different sets.}
+\where{l.~1028--1037, 1084--1097 and 1121--1128; l.~485 (Contributions); Appendix~B, l.~1635.}
+\begin{itemize}
+\item A group-contiguous packing with $n$ bins always exists (Appendix~B), so
+  ``BPCC finds a feasible packing for all 720 instances'' (l.~1084; also
+  l.~485) holds by construction and says nothing about performance. CPLEX's
+  51 instances without an incumbent only reflect the absence of a MIP start.
+\item Supplying CPLEX with this trivial packing, or with a cheap heuristic
+  solution, as a MIP start would remove the obvious objection. So would setting
+  $|\cB|$ to a heuristic upper bound instead of $n$: for $n=80$ and $\rho=0.8$,
+  the conflict constraints (\texttt{F1:conf}) alone number
+  $0.8\binom{80}{2}\cdot 80\approx 2\cdot10^5$.
+  At least state the CPLEX parameter settings used.
+\item The paper acknowledges that mean gaps are averaged over different sets
+  (l.~1035--1036). Yet l.~1126--1128 claims a smaller mean gap ``in all six
+  $(m,\theta)$ classes''. At $(\rho,n)=(0.8,80)$, for example, CPLEX's 48.79\%
+  is the mean over 14 instances and BPCC's 5.35\% over 60. Compare gaps on the
+  common set of instances, or charge CPLEX the trivial bound $\UB=n$ where it
+  has no incumbent.
+\item Optional: since capped arithmetic means are dominated by time-outs, a
+  shifted geometric mean of the times would be a useful complement.
+\end{itemize}
+
+\cmt{\Method}{Report the instances that CPLEX solves and BPCC does not.}
+\where{l.~1088--1089 and 1096--1097; l.~1399.}
+Section~5.4 states that the combined CPLEX/BPCC bounds coincide on 641
+instances, against 631 solved by BPCC alone. So 10 instances are closed only
+with CPLEX's information. Section~5.2 also reports that BPCC's upper bound is
+worse than CPLEX's on 10 instances. ``BPCC solves more instances in every
+class'' does not imply instance-wise dominance.
+
+\fix Report in Section~5.2 how many instances CPLEX solves that BPCC does not,
+and in which classes.
+
+\cmt{\Method}{The structural insights of Section~5.4 need statistical caveats and could be sharper.}
+\where{l.~1391--1447.}
+\begin{itemize}
+\item The intervals in Figure~4 reflect only unresolved optimality, not
+  sampling variability. With 10 instances per cell, differences of 0--0.3 bins
+  (l.~1431) may be noise. Please say whether instances that differ only in $m$
+  share widths and conflict graphs (common random numbers, i.e., a paired
+  design). The remark ``changing $m$ changes the generated group partition''
+  (l.~1445--1446) suggests that they do, but it is not stated.
+\item The $\rho$ and $\theta$ effects largely follow from the generator. Halving
+  $\bar w$ at fixed $n$ halves the total width, so at low $\rho$ the advantage
+  of $\theta=6$ is close to 50\% by construction. At high $\rho$, every bin is an
+  independent set of the conflict graph $G$, so $q\ge n/\alpha(G)$ regardless of
+  the widths. Note also that $w_i\le13<W/2$, so any two items fit together and
+  capacity binds only from three items onward. Reporting a simple conflict-based
+  bound would support the explanation of panel~(a).
+\item A more direct structural insight would be the \emph{cost of contiguity}:
+  the optimal GCBPC value against the BPPC optimum on the same instances. BPCC
+  can compute the latter by skipping the C1P check. The previous draft of the
+  Conclusions listed this as future work.
+\end{itemize}
+
+\cmt{\Method}{The instance generation is not described well enough to reproduce.}
+\where{l.~988--1000.}
+\begin{itemize}
+\item ``Integer item widths in $[2,13]$ are drawn so that $W/\bar w$ is close to
+  $\theta$'' does not specify the distribution. For example, a mean of 10 for
+  $\theta=3$ requires a distribution skewed towards 13.
+\item Is $|\cE|$ exactly $\mathrm{round}(\rho\binom{n}{2})$, or is each pair
+  drawn independently with probability~$\rho$?
+\item Seeds are not given. They may be in the repository, but the text should
+  say so.
+\item ``Tight'' and ``loose'' (l.~997--998) may be misread. $\theta=W/\bar w$
+  is the number of average-size items that fit in a bin, so ``large items'' and
+  ``small items'' would be clearer.
+\end{itemize}
+
+\cmt{\Method}{The default configuration and parameters were tuned on the test set.}
+\where{l.~1347--1348; l.~936 (the rule $n/m<4$); l.~949--951.}
+The default configuration (K-check, then Root BC), the 60\,s limit per check,
+the 10{,}000-pattern cap and the $n/m<4$ trigger (which, on this test bed,
+applies only to $(n,m)=(30,8)$) were evidently chosen on the same 720 instances
+used for evaluation.
+
+\fix Acknowledge this in one sentence, or confirm the conclusions on a fresh
+set of instances generated with new seeds.
+
+\cmt{\Method}{The time limits of the root phase are incompletely specified.}
+\where{l.~950--951 vs.\ l.~759--768 and 780--781.}
+Each call to K-check or Root BC is limited to 60\,s. Section~4.1, however,
+allows repeated K-check calls (``repeat the check with $K=\UB-1$''), two
+checkpoints, and a fallback full enumeration ``within its limits''. Please
+specify:
+\begin{itemize}
+\item the maximum total time spent in root checks;
+\item whether the fallback enumeration counts towards the 60\,s;
+\item the time limits of the integer programs of the heuristic and of the
+  integer master over the root pool.
+\end{itemize}
+
+%=====================================================================
+\section{Minor and editorial}
+%=====================================================================
+
+\cmt{\Minor}{Table~3 formatting; bold face in Tables~2--3.}
+\where{l.~1099--1119; l.~1051--1067.}
+Unlike Table~2, Table~3 has no ``All'' row and no notes; add ``\textit{Notes.}
+See Table~2.'' In both tables, every BPCC entry is bold, including tied
+feasibility counts (e.g., \textbf{60}/60 vs.\ 60/47). The notes do not explain
+the bold face. Bold only strictly better values, or drop the bold face.
+
+\cmt{\Minor}{Thousands separators are inconsistent.}
+The text uses 1{,}033.2 and 1{,}800, whereas the tables print 1033.2, 1011.6,
+1415.8 and 1800.0. Use one style throughout.
+
+\cmt{\Minor}{``Time-outs'' and ``timeouts''.}
+``time-outs'' appears at l.~1037 and 1076; ``timeouts'' at l.~1347 and in the
+Conclusions (l.~1455).
+
+\cmt{\Minor}{Section~5 lacks a roadmap.}
+l.~1028: ``This section compares'' should read ``This subsection compares''. The
+opening paragraph of Section~5 (l.~940--942) announces a comparison with CPLEX
+and ``the behavior of the main components'', but not Section~5.4. Add a
+one-sentence roadmap of Sections~5.1--5.4.
+
+\cmt{\Minor}{Some text is repeated.}
+\begin{itemize}
+\item The definitions of solved instances, gaps and capped times are given both
+  in the text (l.~1029--1037) and in the notes of Table~2 (l.~1072--1079).
+\item The default configuration is described three times (l.~1072--1074,
+  1343/1347--1348 and 1397--1398).
+\item The repository URL is given twice (l.~953 and 1016--1017).
+\end{itemize}
+
+\cmt{\Minor}{Style.}
+Section~5.3 uses \verb|\paragraph{}| (l.~1341, 1366, 1383), whereas the rest of
+the paper uses \verb|\noindent\textbf{}| run-in headings. Line~1339 attaches two
+labels (\texttt{sec:components} and \texttt{sec:comp\_eff}) to the same
+subsection, and neither is referenced.
+
+\cmt{\Minor}{Precision.}
+``1.17\%'' (l.~1432) has two decimals, whereas all other values in Section~5.4
+have one. ``3.16 bins'' (l.~1389) would be more informative with its relative
+value.
+
+\cmt{\Minor}{Housekeeping before submission.}
+\begin{itemize}
+\item Remove the revision mark-up in Section~5: \verb|\textcolor{red}| in
+  l.~988--1017, \verb|\DIFadd|, and \verb|\comRB| and \verb|\comJF|.
+\item Delete the commented-out blocks, l.~957--985 and 1133--1336. They contain
+  superseded numbers (582 solved; 631 of 685 heuristic improvements; 0.078\,s),
+  and so do the commented abstract (l.~172: 569 and 367\,s) and the commented
+  contributions (l.~534).
+\item NB's note at l.~445 still refers to ``Section~5.4 experiments''; the
+  component experiments are now in Section~5.3.
+\item The file \texttt{gcbpc\_root\_strategy\_profile.pdf} in the repository is
+  not used.
+\item Please check the IJOC code-and-data policy. My understanding is that
+  accepted papers deposit code and data in the journal's GitHub organization
+  (\texttt{INFORMSJoC}) and cite that deposit, so the personal repository link
+  may need to be replaced or complemented.
+\end{itemize}
+
+\end{document}
